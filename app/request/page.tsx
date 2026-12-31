@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { PhoneLink, PhoneNote } from "@/components/site-contact";
+import { PhoneNote } from "@/components/site-contact";
 import { VeteranRequestForm } from "@/components/ui/veteran-request-form";
 import { pageMetadata } from "@/lib/seo";
 
@@ -22,10 +22,7 @@ export default function RequestPage() {
         <p className="mt-3 text-lg leading-relaxed text-[#3d4654]">
           If you&apos;re a veteran facing hardship, we&apos;ll ship pants to you at no charge. Know a vet who needs help? Fill this out on their behalf. Every request is reviewed by a person.
         </p>
-        <p className="mt-3 text-base">
-          Questions? Call <PhoneLink className="font-semibold underline underline-offset-4" />.
-        </p>
-        <PhoneNote className="mt-1 text-sm text-[#3d4654]" />
+        <PhoneNote className="mt-3 text-base text-[#3d4654]" />
         <div className="mt-8 rounded-[5px] border border-[#1C2E4A]/10 bg-white p-6 md:p-8">
           <VeteranRequestForm />
         </div>
