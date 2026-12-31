@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminSession } from "@/lib/admin-session";
-import { clearIdFileAfterReview, getRequestById } from "@/lib/db";
+import { clearIdFileAfterReview, getRequestById, markRequestVerified } from "@/lib/db";
 import { deleteStoredIdFile } from "@/lib/id-file-storage";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +50,9 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       documentType,
       note: null,
     });
+    if (decision === "verified") {
+      await markRequestVerified(id, "admin");
+    }
   } catch {
     console.error(`id-file review failed request=${id} decision=${decision} documentType=${documentType}`);
     return NextResponse.json({ error: "Could not delete the file. It was not cleared." }, { status: 500 });

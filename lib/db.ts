@@ -179,6 +179,12 @@ export async function initDb(): Promise<void> {
     await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS pant_brand TEXT`;
     await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS wants_follow_up_call BOOLEAN DEFAULT FALSE`;
     await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS printful_order_id TEXT`;
+    await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS id_uploaded_at TIMESTAMP`;
+    await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS id_review_status TEXT`;
+    await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS id_reviewed_at TIMESTAMP`;
+    await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS id_reviewed_by TEXT`;
+    await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS id_document_type TEXT`;
+    await sql`ALTER TABLE requests ADD COLUMN IF NOT EXISTS id_review_note TEXT`;
   } catch (err) {
     console.error("initDb error:", err);
     throw err;
@@ -315,6 +321,11 @@ export async function listUnreviewedIdFiles(): Promise<{ id: number; id_file_pat
 export async function updateIdFilePath(id: number, idFilePath: string): Promise<void> {
   const sql = getSql();
   await sql`UPDATE requests SET id_file_path = ${idFilePath} WHERE id = ${id}`;
+}
+
+export async function markRequestVerified(id: number, verifiedBy: string): Promise<void> {
+  const sql = getSql();
+  await sql`UPDATE requests SET verified_by = ${verifiedBy} WHERE id = ${id}`;
 }
 
 export async function getRequestById(id: number): Promise<RequestRow | null> {

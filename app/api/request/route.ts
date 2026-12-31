@@ -4,6 +4,13 @@ import { put } from "@vercel/blob";
 import { initDb, insertRequest } from "@/lib/db";
 import { withinRateLimit } from "@/lib/rate-limit";
 import { HONEYPOT_FIELD, honeypotFilled } from "@/lib/honeypot";
+import { deleteStoredIdFile } from "@/lib/id-file-storage";
+import {
+  detectProofKind,
+  proofContentType,
+  proofExtension,
+  validateProofUpload,
+} from "@/lib/proof-file";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -39,7 +46,6 @@ function buildEmailHtml(fields: Record<string, string>) {
     fullName, fullAddress, type, size,
     email, phone, branch, yearsServed,
     householdSize, annualIncome, referredBy, notes,
-    idUploaded,
   } = fields;
 
   return `
@@ -53,14 +59,9 @@ function buildEmailHtml(fields: Record<string, string>) {
 
   <div style="border: 2px solid #b22234; border-top: none; border-radius: 0 0 12px 12px; padding: 24px;">
 
-    ${idUploaded === "true"
-      ? `<div style="background: #e8f5e9; border: 1px solid #4caf50; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px;">
-          ✅ <strong>ID/DD-214 uploaded</strong> — ready for review
-         </div>`
-      : `<div style="background: #fff3e0; border: 1px solid #ff9800; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px;">
-          📞 <strong>Needs call verification</strong> — no ID uploaded
-         </div>`
-    }
+    <div style="background: #e8f5e9; border: 1px solid #4caf50; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px;">
+      ✅ <strong>Proof of service uploaded</strong> — ready for review in admin. The file is not attached to this email.
+    </div>
 
     <h2 style="color: #b22234; font-size: 16px; margin-top: 0;">📦 Amazon Order Summary</h2>
     <table style="width: 100%; border-collapse: collapse; background: #f9f9f9; border-radius: 8px; overflow: hidden;">
@@ -118,14 +119,12 @@ function buildEmailHtml(fields: Record<string, string>) {
   `;
 }
 
-const MAX_ID_BYTES = 8 * 1024 * 1024;
-const ID_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png"]);
-
 function clip(value: string | undefined, max: number): string {
   return (value || "").slice(0, max);
 }
 
 export async function POST(req: NextRequest) {
+  let idFilePathForCleanup: string | null = null;
   try {
     if (!withinRateLimit(req, "pants-request", 5, 10 * 60 * 1000)) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
@@ -135,23 +134,19 @@ export async function POST(req: NextRequest) {
     await initDb();
 
     const contentType = req.headers.get("content-type") || "";
-    const isMultipart = contentType.includes("multipart/form-data");
+    if (!contentType.includes("multipart/form-data")) {
+      return NextResponse.json({ error: "Proof of service is required." }, { status: 400 });
+    }
 
-    // ── Parse form data (supports both multipart and JSON) ───────────────────
-    let fields: Record<string, string> = {};
+    const fields: Record<string, string> = {};
     let idFile: File | null = null;
-
-    if (isMultipart) {
-      const formData = await req.formData();
-      for (const [key, value] of formData.entries()) {
-        if (key === "idFile" && value instanceof File && value.size > 0) {
-          idFile = value;
-        } else if (typeof value === "string") {
-          fields[key] = value;
-        }
+    const formData = await req.formData();
+    for (const [key, value] of formData.entries()) {
+      if (key === "idFile" && value instanceof File && value.size > 0) {
+        idFile = value;
+      } else if (typeof value === "string") {
+        fields[key] = value;
       }
-    } else {
-      fields = await req.json();
     }
 
     const {
@@ -178,40 +173,41 @@ export async function POST(req: NextRequest) {
     const type = pantType === "sweatpants" ? "Sweatpants" : "Lee Jeans";
     const resolvedBrand = pantType === "sweatpants" ? "Hanes" : (pantBrand || "Lee");
 
-    // ── Upload ID to Vercel Blob (if provided) ───────────────────────────────
-    let idFilePath: string | null = null;
-    let idUploaded = false;
-
-    if (idFile) {
-      const ext = idFile.name.split(".").pop()?.toLowerCase() || "";
-      if (!ID_EXTENSIONS.has(ext) || idFile.size > MAX_ID_BYTES) {
-        return NextResponse.json(
-          { error: "ID file must be a PDF, JPG, or PNG under 8 MB." },
-          { status: 400 }
-        );
-      }
-      try {
-        const blobName = `vet-ids/${crypto.randomUUID()}.${ext}`;
-        const blob = await put(blobName, idFile, {
-          access: "private",
-          addRandomSuffix: true,
-          contentType: idFile.type || undefined,
-          cacheControlMaxAge: 60,
-        });
-        // Store the pathname, not a URL. The admin page reads it through a logged-in route.
-        idFilePath = blob.pathname;
-        idUploaded = true;
-        console.log("Uploaded private ID file for a pants request");
-      } catch (blobErr) {
-        console.error("Vercel Blob upload error:", blobErr);
-        // Continue without file — degrade gracefully
-      }
+    if (!idFile) {
+      return NextResponse.json({ error: "Proof of service is required." }, { status: 400 });
     }
 
-    // Referral bypass — if Matt referred them personally, skip verification
+    const proofBytes = new Uint8Array(await idFile.arrayBuffer());
+    const proofError = validateProofUpload(idFile.name, idFile.size, proofBytes);
+    if (proofError) {
+      return NextResponse.json({ error: proofError }, { status: 400 });
+    }
+
+    const proofKind = detectProofKind(proofBytes);
+    const ext = proofExtension(idFile.name) === "jpeg" ? "jpg" : proofExtension(idFile.name);
+    let idFilePath: string | null = null;
+
+    try {
+      const blobName = `vet-ids/${crypto.randomUUID()}.${ext}`;
+      const blob = await put(blobName, Buffer.from(proofBytes), {
+        access: "private",
+        addRandomSuffix: true,
+        contentType: proofKind ? proofContentType(proofKind) : undefined,
+        cacheControlMaxAge: 60,
+      });
+      // Store the pathname, not a URL. Admin reads it through a short-lived signed link.
+      idFilePath = blob.pathname;
+      idFilePathForCleanup = idFilePath;
+      console.log("Uploaded private proof file for a pants request");
+    } catch (blobErr) {
+      console.error("Vercel Blob upload error:", blobErr);
+      return NextResponse.json({ error: "Could not store the proof file. Please try again." }, { status: 500 });
+    }
+
     const mattReferral = /\bmatt(hew)?\b/i.test(referredBy || "");
-    const status = (idUploaded || mattReferral) ? "pending" : "needs_call";
-    const verifiedBy = mattReferral ? "referral" : idUploaded ? undefined : undefined;
+    const status = "pending";
+    const verifiedBy = mattReferral ? "referral" : null;
+    const idUploaded = true;
 
     // ── Save to Neon Postgres ────────────────────────────────────────────────
     const requestId = await insertRequest({
@@ -240,8 +236,9 @@ export async function POST(req: NextRequest) {
       notes: clip(notes, 2000) || null,
       idUploaded,
       idFilePath,
-      verifiedBy: verifiedBy || null,
+      verifiedBy,
     });
+    idFilePathForCleanup = null;
 
     // ── Send email notification ──────────────────────────────────────────────
     const recipients = (process.env.NOTIFY_EMAILS || "")
@@ -259,14 +256,13 @@ export async function POST(req: NextRequest) {
       annualIncome: annualIncome || "",
       referredBy: referredBy || "",
       notes: notes || "",
-      idUploaded: String(idUploaded),
     });
 
     if (recipients.length > 0) {
       await transporter.sendMail({
         from: `"One Leg B4 the Other" <${process.env.GMAIL_USER}>`,
         to: recipients.join(", "),
-        subject: `🎖️ New Pants Request — ${fullName} (${type}, ${size})${mattReferral ? " 🤝 Matt Referral" : idUploaded ? " ✅ ID Uploaded" : " 📞 Needs Call"}`,
+        subject: `🎖️ New Pants Request — ${fullName} (${type}, ${size})${mattReferral ? " 🤝 Matt Referral" : " ✅ Proof uploaded"}`,
         html,
       });
     }
@@ -277,20 +273,13 @@ export async function POST(req: NextRequest) {
         `👤 ${fullName} · ${branch || "?"}\n` +
         `📍 ${fullAddress}\n` +
         `👖 ${type} · ${size}\n` +
-        `🤝 Referred by Matt — pre-verified, ready to approve\n` +
-        `🔗 <a href="${process.env.NEXT_PUBLIC_SITE_URL || ""}/admin/dashboard">Open Admin</a>`
-      : idUploaded
-      ? `🎖️ <b>New Pants Request</b> [#${requestId}]\n` +
-        `👤 ${fullName} · ${branch || "?"}\n` +
-        `📍 ${fullAddress}\n` +
-        `👖 ${type} · ${size}\n` +
-        `✅ ID uploaded — ready to review\n` +
+        `🤝 Referred by Matt — proof uploaded, ready to review\n` +
         `🔗 <a href="${process.env.NEXT_PUBLIC_SITE_URL || ""}/admin/dashboard">Open Admin</a>`
       : `🎖️ <b>New Pants Request</b> [#${requestId}]\n` +
         `👤 ${fullName} · ${branch || "?"}\n` +
         `📍 ${fullAddress}\n` +
         `👖 ${type} · ${size}\n` +
-        `📞 Needs call: ${phone || "no phone"}\n` +
+        `✅ Proof of service uploaded — ready to review\n` +
         `🔗 <a href="${process.env.NEXT_PUBLIC_SITE_URL || ""}/admin/dashboard">Open Admin</a>`;
 
     await sendTelegram(telegramMsg);
@@ -298,6 +287,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, requestId });
   } catch (err) {
     console.error("Request API error:", err);
+    if (typeof idFilePathForCleanup === "string" && idFilePathForCleanup) {
+      try {
+        await deleteStoredIdFile(idFilePathForCleanup);
+      } catch (cleanupErr) {
+        console.error("Proof file cleanup failed:", cleanupErr);
+      }
+    }
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

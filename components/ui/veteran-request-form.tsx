@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { INCOME_GUIDELINE, PHONE_DISPLAY, PHONE_NOTE } from "@/lib/site";
 import { HoneypotField } from "@/components/honeypot-field";
 import { HONEYPOT_FIELD } from "@/lib/honeypot";
+import { MAX_PROOF_BYTES, PROOF_FILE_ACCEPT, PROOF_FILE_ERROR, proofExtension } from "@/lib/proof-file";
 
 const INCOME_RANGES = [
   "Under $25,000",
@@ -82,6 +83,7 @@ export function VeteranRequestForm() {
   const [form, setForm] = useState<FormData>(INITIAL);
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [idFile, setIdFile] = useState<File | null>(null);
+  const [proofError, setProofError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
@@ -147,18 +149,44 @@ export function VeteranRequestForm() {
     setStep(s => s - 1);
   };
 
+  const chooseProofFile = (file: File | null) => {
+    if (!file) {
+      setIdFile(null);
+      setProofError("");
+      return;
+    }
+    const ext = proofExtension(file.name);
+    const allowed = new Set(["jpg", "jpeg", "png", "heic", "heif", "webp", "pdf"]);
+    if (!allowed.has(ext) || file.size <= 0 || file.size > MAX_PROOF_BYTES) {
+      setIdFile(null);
+      setProofError(PROOF_FILE_ERROR);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    setIdFile(file);
+    setProofError("");
+  };
+
   const handleSubmit = async () => {
+    if (!idFile) {
+      setProofError("Proof of service is required.");
+      return;
+    }
     setSubmitting(true);
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
       fd.append(HONEYPOT_FIELD, companyWebsite);
-      if (idFile) fd.append("idFile", idFile);
+      fd.append("idFile", idFile);
       const res = await fetch("/api/request", { method: "POST", body: fd });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "submit failed");
+      }
       setSubmitted(true);
-    } catch {
-      alert(`Something went wrong. Please try again. ${PHONE_NOTE}`);
+    } catch (err) {
+      const message = err instanceof Error && err.message !== "submit failed" ? err.message : "Something went wrong. Please try again.";
+      alert(`${message} ${PHONE_NOTE}`);
     } finally {
       setSubmitting(false);
     }
@@ -174,15 +202,14 @@ export function VeteranRequestForm() {
         <div className="text-6xl mb-6">🎖️</div>
         <h3 className="text-2xl font-extrabold mb-3">Request Received. Thank You for Your Service.</h3>
         <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">
-          {idFile
-            ? "We received your ID and will review your request shortly. If approved, we'll ship directly to you at no cost."
-            : "We'll review your request and be in touch. Pants ship directly to you at no cost."}
+          We received your proof of service and will review your request shortly.
         </p>
         <button
           onClick={() => {
             setSubmitted(false);
             setForm(INITIAL);
             setIdFile(null);
+            setProofError("");
             setStep(1);
             setErrors({});
           }}
@@ -481,7 +508,7 @@ export function VeteranRequestForm() {
             <div className="space-y-5">
               <div>
                 <h3 className="text-lg font-bold text-foreground mb-1">Almost there.</h3>
-                <p className="text-sm text-muted-foreground">A little background helps us reach veterans most in need. Everything here is optional.</p>
+                <p className="text-sm text-muted-foreground">A little background helps us reach veterans most in need. Income and notes are optional. Proof of service is required.</p>
               </div>
 
               <div className="rounded-xl border border-border bg-muted/30 p-5 space-y-3">
@@ -505,17 +532,26 @@ export function VeteranRequestForm() {
                 </div>
               </div>
 
-              {/* ID upload */}
+              {/* Proof of service */}
               <div className="rounded-xl border border-border bg-muted/30 p-5 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Verify Service <span className="font-normal normal-case">(optional — speeds up approval)</span></p>
-                <p className="text-sm text-foreground">Upload your <strong>DD-214</strong> or <strong>Veteran ID</strong> to skip the verification call. We use it only to verify veteran status, and we delete the file right after review.</p>
+                <h3 className="text-base font-bold text-foreground">Proof of service (required)</h3>
+                <p className="text-sm text-foreground">Upload a photo of any one of these:</p>
+                <ul className="list-disc pl-5 text-sm text-foreground space-y-1">
+                  <li>VA ID card or VA health card</li>
+                  <li>Driver&apos;s license or state ID with the veteran mark</li>
+                  <li>Veteran Status Card from the VA app</li>
+                  <li>DD-214 (black out your Social Security number)</li>
+                  <li>Proof-of-service letter from VA.gov</li>
+                </ul>
+                <p className="text-sm text-foreground">If you don&apos;t have any of these, call (605) 777-7511 anytime and talk to Maya. We&apos;ll follow up if we need anything else.</p>
+                <p className="text-sm text-foreground">Your proof photo is deleted as soon as we verify it, and we never share your information.</p>
                 {!idFile ? (
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-dashed border-primary/50 text-primary text-sm font-semibold hover:border-primary hover:bg-primary/5 transition-all"
                   >
-                    <span>📎</span> Upload DD-214 or Veteran ID
+                    <span>📎</span> Upload proof of service
                   </button>
                 ) : (
                   <div className="flex items-center gap-3">
@@ -524,17 +560,21 @@ export function VeteranRequestForm() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => { setIdFile(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
+                      onClick={() => { chooseProofFile(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
                       className="text-xs text-muted-foreground hover:text-destructive transition-colors"
                     >
                       Remove
                     </button>
                   </div>
                 )}
-                {!idFile && (
-                  <p className="text-xs text-muted-foreground">No file? No problem — we&apos;ll call you to verify instead.</p>
-                )}
-                <input ref={fileInputRef} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={e => setIdFile(e.target.files?.[0] || null)} />
+                {proofError && <p className="text-xs text-destructive">{proofError}</p>}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept={PROOF_FILE_ACCEPT}
+                  className="hidden"
+                  onChange={e => chooseProofFile(e.target.files?.[0] || null)}
+                />
               </div>
 
               {/* Notes */}
@@ -576,7 +616,7 @@ export function VeteranRequestForm() {
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={submitting}
+                disabled={submitting || !idFile}
                 className="w-full h-14 rounded-2xl bg-primary text-white font-extrabold text-lg hover:bg-primary/90 transition-all disabled:opacity-60 shadow-lg shadow-primary/20"
               >
                 {submitting ? "Submitting..." : "Submit My Request →"}
