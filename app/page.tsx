@@ -408,9 +408,9 @@ export default function DonationPage() {
               <h2 className="text-2xl font-bold">Meet the Team</h2>
             </div>
           </BlurFade>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="flex flex-wrap justify-center gap-8">
             {LEADERSHIP.map((member, i) => (
-              <BlurFade key={member.name} inView delay={i * 0.15}>
+              <BlurFade key={member.name} inView delay={i * 0.15} className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)]">
                 <div className="text-center">
                   <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary/20 mx-auto mb-4 bg-secondary text-secondary-foreground flex items-center justify-center">
                     {member.image ? (

@@ -159,14 +159,14 @@ export const LEADERSHIP: Leader[] = [
   {
     name: "Rachael Larson",
     role: "Secretary",
-    detail: "Secretary of One Leg B4 the Other.",
+    detail: "Serves on the board of One Leg B4 the Other.",
     image: null,
     initials: "RL",
   },
   {
     name: "Daniel Armstrong",
     role: "Board Member",
-    detail: "Board member of One Leg B4 the Other.",
+    detail: "Serves on the board of One Leg B4 the Other.",
     image: null,
     initials: "DA",
   },
