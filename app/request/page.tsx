@@ -18,7 +18,8 @@ export default function RequestPage() {
       <SiteHeader />
       <section className="mx-auto max-w-[760px] px-5 py-14 md:px-8 md:py-20">
         <h1 className="font-heading text-[40px] leading-tight md:text-[48px]">Request Pants – No Cost to You</h1>
-        <p className="mt-4 text-lg leading-relaxed text-[#3d4654]">
+        <p className="mt-4 text-lg font-semibold leading-relaxed text-[#171A1D]">Here, let us help.</p>
+        <p className="mt-3 text-lg leading-relaxed text-[#3d4654]">
           If you&apos;re a veteran facing hardship, we&apos;ll ship pants to you at no charge. Know a vet who needs help? Fill this out on their behalf. Every request is reviewed by a person.
         </p>
         <p className="mt-3 text-base">
