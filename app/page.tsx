@@ -72,6 +72,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 text-lg font-semibold leading-relaxed md:text-xl">{MISSION_LINE}</p>
             <p className="mt-2 text-lg leading-relaxed text-[#3d4654]">You already paid for these.</p>
+            <p className="mt-1 text-lg leading-relaxed text-[#3d4654]">Here, let us help.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/request" className="btn btn-primary">
                 Request Pants
@@ -113,7 +114,8 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-2 md:px-8">
           <div>
             <h2 className="font-heading text-[36px] leading-tight md:text-[44px]">Are You a Veteran in Need?</h2>
-            <p className="mt-5 text-lg leading-relaxed text-[#3d4654]">
+            <p className="mt-5 text-lg font-semibold leading-relaxed text-[#171A1D]">Here, let us help.</p>
+            <p className="mt-3 text-lg leading-relaxed text-[#3d4654]">
               If you&apos;re a veteran facing hardship, we&apos;ll ship pants to you at no charge. Know a vet who needs help? Fill this out on their behalf.
             </p>
             <ol className="mt-8 divide-y divide-[#1C2E4A]/15 border-y border-[#1C2E4A]/15">
