@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HashRedirect } from "@/components/hash-redirect";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { PhoneLink, PhoneNote } from "@/components/site-contact";
+import { PhoneNote } from "@/components/site-contact";
 import {
   LEADERSHIP,
   PROCEEDS_STATEMENT,
@@ -129,10 +129,7 @@ export default function HomePage() {
               <Link href="/request" className="btn btn-primary">
                 Request Pants
               </Link>
-              <p className="mt-4 text-base">
-                Call <PhoneLink className="font-semibold underline underline-offset-4" /> anytime.
-              </p>
-              <PhoneNote className="mt-1 text-sm text-[#3d4654]" />
+              <PhoneNote className="mt-4 text-base text-[#3d4654]" />
             </div>
           </div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-[5px]">
@@ -149,13 +146,13 @@ export default function HomePage() {
 
       <section id="story" className="bg-[#efeae0] py-16 md:py-28">
         <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-2 md:px-8">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[5px]">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-[5px] bg-[#efeae0]">
             <Image
               src="/images/joseph-christmas-sponsor.jpg"
-              alt="Joseph Powell, founder of One Leg B4 the Other, with pants donated for veterans in Sioux Falls"
+              alt="Joseph Powell, founder of One Leg B4 the Other, on crutches with pants donated for veterans in Sioux Falls"
               fill
               sizes="(max-width: 768px) 100vw, 560px"
-              className="photo-warm object-cover object-center"
+              className="photo-warm object-contain object-center"
             />
           </div>
           <div>
@@ -212,8 +209,12 @@ export default function HomePage() {
                       alt={member.imageAlt ?? member.name}
                       fill
                       sizes="200px"
-                      className="object-cover"
-                      style={{ objectPosition: member.imagePosition ?? "50% 20%" }}
+                      className={member.imageFit === "contain" ? "object-contain" : "object-cover"}
+                      style={
+                        member.imageFit === "contain"
+                          ? undefined
+                          : { objectPosition: member.imagePosition ?? "50% 20%" }
+                      }
                     />
                   )}
                 </div>

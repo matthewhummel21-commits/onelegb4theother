@@ -10,7 +10,7 @@
  * - Do not publish a pairs-per-veteran quantity.
  * - CONTACT_EMAIL: Joseph@onelegb4theother.com (public inbox only; no personal emails)
  * - ADDRESS: 230 S Phillips Ave, Suite 203, Sioux Falls, SD 57104
- * - Phone (605) 777-7511. Call any time; a person calls back. Do not say the line rings someone live.
+ * - Phone (605) 777-7511. Public copy is only "Call (605) 777-7511 any time." Do not promise a callback.
  * - Board, in order: Matthew Hummel, President; Andrew Miller, Vice President;
  *   Joseph Powell, Founder; Rachael Larson, Secretary; Daniel Armstrong, Board Member
  * - Income is a soft guideline (about 150% of the federal poverty level,
@@ -118,8 +118,10 @@ export type Leader = {
   /** Null until a real photo is added. Render initials, not an emoji. */
   image: string | null;
   imageAlt?: string;
-  /** CSS object-position for the circular crop. */
+  /** CSS object-position for cropped portraits. */
   imagePosition?: string;
+  /** contain shows the whole photo. cover is the default crop. */
+  imageFit?: "cover" | "contain";
   initials: string;
 };
 
@@ -150,9 +152,9 @@ export const LEADERSHIP: Leader[] = [
     role: "Founder",
     detail:
       "Joseph started this mission after a prayer and an epiphany. His family's veteran roots made the answer clear: give pants to those who served.",
-    image: "/images/joseph-powell.webp",
-    imageAlt: "Joseph Powell, Founder",
-    imagePosition: "50% 40%",
+    image: "/images/joseph-christmas-sponsor.jpg",
+    imageAlt: "Joseph Powell, Founder, on crutches",
+    imageFit: "contain",
     initials: "JP",
   },
   {
@@ -171,8 +173,8 @@ export const LEADERSHIP: Leader[] = [
     detail:
       "Daniel brings a Sioux Falls community perspective to the board and helps connect One Leg B4 the Other with local neighbors and partners.",
     image: "/images/daniel-armstrong.webp",
-    imageAlt: "Daniel Armstrong, Board Member",
-    imagePosition: "50% 40%",
+    imageAlt: "Daniel Armstrong and his wife holding their 605 Painting sign",
+    imageFit: "contain",
     initials: "DA",
   },
 ];

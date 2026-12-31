@@ -102,15 +102,25 @@ export default function AboutPage() {
           <div className="flex flex-wrap justify-center gap-8 mb-12">
             {LEADERSHIP.map((member) => (
               <div key={member.name} className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] text-center">
-                <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary/20 mx-auto mb-4 bg-secondary text-secondary-foreground flex items-center justify-center">
+                <div
+                  className={
+                    member.imageFit === "contain"
+                      ? "relative mx-auto mb-4 aspect-[4/5] w-36 overflow-hidden rounded-[5px] border-4 border-primary/20 bg-[#F7F4ED]"
+                      : "relative mx-auto mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-primary/20 bg-secondary text-secondary-foreground"
+                  }
+                >
                   {member.image ? (
                     <Image
                       src={member.image}
                       alt={member.imageAlt ?? member.name}
                       fill
-                      sizes="192px"
-                      className="object-cover"
-                      style={{ objectPosition: member.imagePosition ?? "50% 20%" }}
+                      sizes={member.imageFit === "contain" ? "144px" : "192px"}
+                      className={member.imageFit === "contain" ? "object-contain" : "object-cover"}
+                      style={
+                        member.imageFit === "contain"
+                          ? undefined
+                          : { objectPosition: member.imagePosition ?? "50% 20%" }
+                      }
                     />
                   ) : (
                     <span className="text-2xl font-bold tracking-wide" aria-hidden="true">
