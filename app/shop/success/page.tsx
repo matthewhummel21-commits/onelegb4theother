@@ -60,12 +60,10 @@ function SuccessContent() {
           ))}
         </div>
 
-        {/* Quote */}
         <div className="rounded-2xl border border-[#b22234]/30 bg-[#b22234]/10 p-8 text-center mb-12">
-          <p className="text-lg italic text-white/80 leading-relaxed mb-4">
-            &ldquo;They wrote a check with their lives, not knowing what the outcome would be. The least we can do is show up for them.&rdquo;
+          <p className="text-lg text-white/80 leading-relaxed">
+            Thanks for showing up for them.
           </p>
-          <p className="text-sm font-bold text-[#b22234]">— Matthew Hummel, President · U.S. Air Force Veteran · 20 Years of Service</p>
         </div>
 
         {/* Spread the word */}
