@@ -9,7 +9,7 @@
  * Confirmed by the board president:
  * - Do not publish a pairs-per-veteran quantity.
  * - CONTACT_EMAIL: Joseph@onelegb4theother.com (public inbox only; no personal emails)
- * - ADDRESS.suite: 203
+ * - ADDRESS: 230 S Phillips Ave, Suite 203, Sioux Falls, SD 57104
  * - Phone (605) 777-7511. Call any time; a person calls back. Do not say the line rings someone live.
  * - Board, in order: Matthew Hummel, President; Andrew Miller, Vice President;
  *   Joseph Powell, Founder; Rachael Larson, Secretary; Daniel Armstrong, Board Member
@@ -20,7 +20,7 @@
  * Still UNCONFIRMED — awaiting the board:
  * - FUNDS_RAISED, FUNDS_GOAL, FUNDS_GOAL_PERIOD_LABEL ("monthly goal")
  * - VETERANS_SUPPORTED, STATES_REACHED, COMMUNITY_SUPPORTERS
- * - CENTS_OF_EVERY_DOLLAR_TO_VETERANS (94) vs MONEY_ALLOCATION (90 / 7 / 3)
+ * - Public money wording is confirmed: all proceeds go to veterans after direct clothing and shipping costs.
  * - SOCIAL_LINKS (profile URLs are not in the repo)
  * - NEWS_STORIES urls (Keloland article URLs are not in the repo)
  * - SPONSORS (the sponsor page promises a logo section; no logos are in the repo)
@@ -110,29 +110,18 @@ export const INCOME_GUIDELINE =
 export const PANT_OPTIONS_LABEL = "Lee or Wrangler jeans, or sweatpants";
 
 /**
- * UNCONFIRMED — awaiting the board.
- * Headline stat on the home page: 94 cents of every $1 to veterans.
- * This does not match MONEY_ALLOCATION (90 / 7 / 3). Both are existing
- * home-page figures. Do not average them or replace either one.
- * The shop's "100%, no overhead" line has been removed.
+ * Confirmed by the board president.
+ * Replaces the old "94¢ of every $1" stat and the 90 / 7 / 3 breakdown.
  */
-export const CENTS_OF_EVERY_DOLLAR_TO_VETERANS = 94;
-
-/**
- * UNCONFIRMED — awaiting the board.
- * "Where Your Money Goes" on the home page. Percents are 90 / 7 / 3.
- * See CENTS_OF_EVERY_DOLLAR_TO_VETERANS — these two displays do not reconcile.
- */
-export const MONEY_ALLOCATION = [
-  { pct: 90, icon: "👖", label: "Buying & delivering pants to veterans directly" },
-  { pct: 7, icon: "🚗", label: "Transportation, outreach & community events" },
-  { pct: 3, icon: "📣", label: "Awareness & fundraising to grow our reach" },
-] as const;
+export const PROCEEDS_STATEMENT =
+  "All proceeds go to veterans after direct clothing and shipping costs.";
+export const PROCEEDS_STAT_VALUE = "All proceeds";
+export const PROCEEDS_STAT_LABEL = "After clothing & shipping costs";
 
 export const HOME_STATS = [
-  { value: VETERANS_SUPPORTED, suffix: "", label: "Veterans Supported" },
-  { value: STATES_REACHED, suffix: "", label: "States Reached" },
-  { value: CENTS_OF_EVERY_DOLLAR_TO_VETERANS, suffix: "¢", label: "Of every $1 to veterans" },
+  { kind: "number", value: VETERANS_SUPPORTED, suffix: "", label: "Veterans Supported" },
+  { kind: "number", value: STATES_REACHED, suffix: "", label: "States Reached" },
+  { kind: "text", value: PROCEEDS_STAT_VALUE, label: PROCEEDS_STAT_LABEL },
 ] as const;
 
 export const STORY_STATS = [

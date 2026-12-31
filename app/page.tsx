@@ -29,8 +29,8 @@ import {
   LEADERSHIP,
   MISSION_DETAIL,
   MISSION_LINE,
-  MONEY_ALLOCATION,
   PAIR_COST_DOLLARS,
+  PROCEEDS_STATEMENT,
   STORY_STATS,
   formatAddressLine,
 } from "@/lib/site";
@@ -294,14 +294,20 @@ export default function DonationPage() {
 
       {/* ANIMATED STATS */}
       <section className="bg-primary py-14 px-6">
-        <div className="max-w-4xl mx-auto grid grid-cols-3 gap-8 text-center">
+        <div className="max-w-4xl mx-auto grid grid-cols-3 gap-3 sm:gap-8 text-center">
           {HOME_STATS.map((s, i) => (
             <BlurFade key={s.label} delay={i * 0.15} inView>
-              <p className="text-4xl md:text-5xl font-extrabold text-white">
-                <NumberTicker value={s.value} className="text-white" />
-                {s.suffix}
+              <p className={`font-extrabold text-white min-w-0 ${s.kind === "text" ? "text-2xl sm:text-4xl md:text-5xl leading-tight" : "text-4xl md:text-5xl"}`}>
+                {s.kind === "number" ? (
+                  <>
+                    <NumberTicker value={s.value} className="text-white" />
+                    {s.suffix}
+                  </>
+                ) : (
+                  s.value
+                )}
               </p>
-              <p className="text-primary-foreground/80 text-sm mt-2">{s.label}</p>
+              <p className="text-primary-foreground/80 text-xs sm:text-sm mt-2">{s.label}</p>
             </BlurFade>
           ))}
         </div>
@@ -567,22 +573,9 @@ export default function DonationPage() {
               <p className="text-muted-foreground mt-2 text-sm">We are volunteer-driven and lean by design.</p>
             </div>
           </BlurFade>
-          <div className="grid md:grid-cols-3 gap-6">
-            {MONEY_ALLOCATION.map((item, i) => {
-              const color = i === 0 ? "text-primary" : i === 1 ? "text-secondary" : "text-accent-foreground";
-              return (
-              <BlurFade key={item.label} inView delay={i * 0.15}>
-                <div className="rounded-2xl border border-border bg-background p-6 text-center">
-                  <div className="text-3xl mb-3">{item.icon}</div>
-                  <p className={`text-4xl font-extrabold mb-2 ${color}`}>
-                    <NumberTicker value={item.pct} className={color} />%
-                  </p>
-                  <p className="text-sm text-muted-foreground">{item.label}</p>
-                </div>
-              </BlurFade>
-            );
-            })}
-          </div>
+          <BlurFade inView delay={0.1}>
+            <p className="text-center text-lg font-semibold max-w-2xl mx-auto">{PROCEEDS_STATEMENT}</p>
+          </BlurFade>
         </div>
       </section>
 

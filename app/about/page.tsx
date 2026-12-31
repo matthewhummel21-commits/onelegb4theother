@@ -7,7 +7,6 @@ import { ContactEmail, PhoneLink, PhoneNote, SocialLinks } from "@/components/si
 import { pageMetadata } from "@/lib/seo";
 import {
   ADDRESS,
-  CENTS_OF_EVERY_DOLLAR_TO_VETERANS,
   COMMUNITY_SUPPORTERS,
   EIN,
   FOUNDED_YEAR,
@@ -19,8 +18,10 @@ import {
   LEADERSHIP,
   MISSION_DETAIL,
   MISSION_LINE,
-  MONEY_ALLOCATION,
   PANT_OPTIONS_LABEL,
+  PROCEEDS_STATEMENT,
+  PROCEEDS_STAT_LABEL,
+  PROCEEDS_STAT_VALUE,
   SITE_NAME,
   STATES_REACHED,
   VETERANS_SUPPORTED,
@@ -38,7 +39,7 @@ const IMPACT = [
   { value: String(VETERANS_SUPPORTED), label: "Veterans supported" },
   { value: String(STATES_REACHED), label: "States reached" },
   { value: String(COMMUNITY_SUPPORTERS), label: "Community supporters" },
-  { value: `${CENTS_OF_EVERY_DOLLAR_TO_VETERANS}¢`, label: "Of every $1 to veterans" },
+  { value: PROCEEDS_STAT_VALUE, label: PROCEEDS_STAT_LABEL },
 ];
 
 export default function AboutPage() {
@@ -94,13 +95,7 @@ export default function AboutPage() {
               </div>
             ))}
           </dl>
-          <ul className="space-y-2 text-sm text-muted-foreground mb-12">
-            {MONEY_ALLOCATION.map((item) => (
-              <li key={item.label}>
-                <span className="font-bold text-foreground">{item.pct}%</span> {item.label}
-              </li>
-            ))}
-          </ul>
+          <p className="text-sm text-muted-foreground mb-12">{PROCEEDS_STATEMENT}</p>
 
           <h2 className="text-2xl font-bold mb-6">Leadership</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">

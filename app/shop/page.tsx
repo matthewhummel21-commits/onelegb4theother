@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
-import { CENTS_OF_EVERY_DOLLAR_TO_VETERANS, COST_TO_VETERAN_DOLLARS } from "@/lib/site";
+import { COST_TO_VETERAN_DOLLARS, PROCEEDS_STATEMENT, PROCEEDS_STAT_LABEL, PROCEEDS_STAT_VALUE } from "@/lib/site";
 import { HoneypotField } from "@/components/honeypot-field";
 
 // ─── Product catalog ──────────────────────────────────────────────────────────
@@ -366,9 +366,9 @@ export default function ShopPage() {
       <div id="shop-grid" className="max-w-7xl mx-auto px-6 py-16">
 
         {/* Mission stat strip */}
-        <div className="grid grid-cols-2 gap-4 mb-16">
+        <div className="grid grid-cols-2 gap-4 mb-6">
           {[
-            { n: `${CENTS_OF_EVERY_DOLLAR_TO_VETERANS}¢`, label: "Of every $1 to veterans" },
+            { n: PROCEEDS_STAT_VALUE, label: PROCEEDS_STAT_LABEL },
             { n: `$${COST_TO_VETERAN_DOLLARS}`, label: "Cost to the veteran" },
           ].map(s => (
             <div key={s.n} className="text-center border border-white/5 rounded-2xl py-6 bg-[#111111]">
@@ -377,6 +377,7 @@ export default function ShopPage() {
             </div>
           ))}
         </div>
+        <p className="text-center text-white/60 text-sm mb-16">{PROCEEDS_STATEMENT}</p>
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
