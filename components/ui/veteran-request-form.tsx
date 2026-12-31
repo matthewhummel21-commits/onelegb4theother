@@ -200,7 +200,7 @@ export function VeteranRequestForm() {
         className="text-center py-16 px-8"
       >
         <div className="text-6xl mb-6">🎖️</div>
-        <h3 className="text-2xl font-extrabold mb-3">Request Received. Thank You for Your Service.</h3>
+        <h2 className="text-2xl font-extrabold mb-3">Request Received. Thank You for Your Service.</h2>
         <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">
           We received your proof of service and will review your request shortly.
         </p>
@@ -267,7 +267,7 @@ export function VeteranRequestForm() {
           {step === 1 && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-lg font-bold text-foreground mb-1">Who are you?</h3>
+                <h2 className="text-lg font-bold text-foreground mb-1">Who are you?</h2>
                 <p className="text-sm text-muted-foreground">Just the basics — we&apos;ll take care of the rest.</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -298,7 +298,7 @@ export function VeteranRequestForm() {
           {step === 2 && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-lg font-bold text-foreground mb-1">Where do we ship?</h3>
+                <h2 className="text-lg font-bold text-foreground mb-1">Where do we ship?</h2>
                 <p className="text-sm text-muted-foreground">We&apos;ll send the pants directly to your door, free of charge.</p>
               </div>
               <div>
@@ -337,7 +337,7 @@ export function VeteranRequestForm() {
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-lg font-bold text-foreground mb-1">Your service</h3>
+                <h2 className="text-lg font-bold text-foreground mb-1">Your service</h2>
                 <p className="text-sm text-muted-foreground">Tell us a little about your time in uniform.</p>
               </div>
               <div>
@@ -370,7 +370,7 @@ export function VeteranRequestForm() {
           {step === 4 && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-lg font-bold text-foreground mb-1">What do you need?</h3>
+                <h2 className="text-lg font-bold text-foreground mb-1">What do you need?</h2>
                 <p className="text-sm text-muted-foreground">We want them to fit right.</p>
               </div>
 
@@ -507,7 +507,7 @@ export function VeteranRequestForm() {
           {step === 5 && (
             <div className="space-y-5">
               <div>
-                <h3 className="text-lg font-bold text-foreground mb-1">Almost there.</h3>
+                <h2 className="text-lg font-bold text-foreground mb-1">Almost there.</h2>
                 <p className="text-sm text-muted-foreground">A little background helps us reach veterans most in need. Income and notes are optional. Proof of service is required.</p>
               </div>
 
@@ -534,7 +534,7 @@ export function VeteranRequestForm() {
 
               {/* Proof of service */}
               <div className="rounded-xl border border-border bg-muted/30 p-5 space-y-3">
-                <h3 className="text-base font-bold text-foreground">Proof of service (required)</h3>
+                <h2 className="text-base font-bold text-foreground">Proof of service (required)</h2>
                 <p className="text-sm text-foreground">Upload a photo of any one of these:</p>
                 <ul className="list-disc pl-5 text-sm text-foreground space-y-1">
                   <li>VA ID card or VA health card</li>
@@ -551,12 +551,12 @@ export function VeteranRequestForm() {
                     onClick={() => fileInputRef.current?.click()}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-dashed border-primary/50 text-primary text-sm font-semibold hover:border-primary hover:bg-primary/5 transition-all"
                   >
-                    <span>📎</span> Upload proof of service
+                    Upload proof of service
                   </button>
                 ) : (
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2 bg-green-50 border border-green-300 rounded-xl px-4 py-2 text-sm text-green-700 font-semibold">
-                      <span>✅</span> {idFile.name}
+                      {idFile.name}
                     </div>
                     <button
                       type="button"
@@ -605,7 +605,7 @@ export function VeteranRequestForm() {
                   {form.wantsFollowUpCall && <span className="text-white text-xs font-bold">✓</span>}
                 </div>
                 <div>
-                  <p className="font-bold text-sm text-foreground">I&apos;d welcome a follow-up call 📞</p>
+                  <p className="font-bold text-sm text-foreground">I&apos;d welcome a follow-up call</p>
                   <p className="text-xs text-muted-foreground mt-0.5">Sometimes we just want to hear your story. No obligation — just a conversation.</p>
                 </div>
               </button>

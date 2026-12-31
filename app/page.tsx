@@ -1,804 +1,269 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { motion } from "motion/react";
-import NewsletterSignup from "@/components/NewsletterSignup";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
-import { NumberTicker } from "@/components/ui/number-ticker";
-import { BlurFade } from "@/components/ui/blur-fade";
-import { VeteranRequestForm } from "@/components/ui/veteran-request-form";
-import { NewsCoverage } from "@/components/news-coverage";
-import { SponsorsSection } from "@/components/sponsors-section";
-import { SiteFooter } from "@/components/site-footer";
-import { ContactEmail, PhoneLink, PhoneNote, SocialLinks } from "@/components/site-contact";
-import { HoneypotField } from "@/components/honeypot-field";
 import Image from "next/image";
 import Link from "next/link";
+import { HashRedirect } from "@/components/hash-redirect";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { PhoneLink, PhoneNote } from "@/components/site-contact";
 import {
-  EIN,
-  FOUNDED_YEAR,
-  HOME_STATS,
-  IRS_TEOS_URL,
   LEADERSHIP,
-  MISSION_DETAIL,
   MISSION_LINE,
-  PAIR_COST_DOLLARS,
   PROCEEDS_STATEMENT,
-  STORY_STATS,
-  formatAddressLine,
+  STATES_SERVED,
 } from "@/lib/site";
 
-const PRESET_AMOUNTS = [20, 35, 50, 100, 500, 1000];
+const STEPS = [
+  { title: "Request Pants", text: "Fill out the request form." },
+  { title: "We review your request", text: "Every request is reviewed by a person." },
+  { title: "We follow up", text: "The team follows up with you." },
+];
 
-export default function DonationPage() {
-  const [mode, setMode] = useState<"monthly" | "once">("monthly");
-  const [selected, setSelected] = useState<number | null>(PAIR_COST_DOLLARS);
-  const [custom, setCustom] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [merchSize, setMerchSize] = useState<string | null>(null);
-  const [merchLoading, setMerchLoading] = useState(false);
-  const [donating, setDonating] = useState(false);
-  const [companyWebsite, setCompanyWebsite] = useState("");
+const ACTION_PHOTOS = [
+  {
+    src: "/images/booth-veterans-visit.jpg",
+    alt: "Veterans visiting the One Leg B4 the Other booth",
+    position: "58% 42%",
+    warm: false,
+  },
+  {
+    src: "/images/pants-delivery-june2026-2.jpg",
+    alt: "A veteran holding a bag of new pants during the June 2026 delivery",
+    position: "78% 42%",
+    warm: true,
+  },
+  {
+    src: "/images/pants-delivery-june2026-1.jpg",
+    alt: "Pants delivery with One Leg B4 the Other in June 2026",
+    position: "50% 40%",
+    warm: true,
+  },
+  {
+    src: "/images/sorting-pants.jpg",
+    alt: "Sorting new pants for veterans",
+    position: "50% 40%",
+    warm: true,
+  },
+  {
+    src: "/images/christmas-tree-donations.jpg",
+    alt: "New pants ready to give to veterans",
+    position: "50% 45%",
+    warm: true,
+  },
+];
 
-  const handleDonate = async () => {
-    if (!finalAmount || isNaN(Number(finalAmount)) || donating) return;
-    setDonating(true);
-    try {
-      const res = await fetch("/api/donate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: finalAmount, mode, company_website: companyWebsite }),
-      });
-      const data = await res.json();
-      if (data.url) window.location.assign(data.url);
-      else alert("Something went wrong. Please try again.");
-    } catch {
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setDonating(false);
-    }
-  };
-
-  const handleMerchCheckout = async () => {
-    if (!merchSize || merchLoading) return;
-    setMerchLoading(true);
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ size: merchSize, company_website: companyWebsite }),
-      });
-      const data = await res.json();
-      if (data.url) window.location.assign(data.url);
-    } catch {
-      alert("Something went wrong. Try again.");
-    } finally {
-      setMerchLoading(false);
-    }
-  };
-
-  // Close menu on scroll
-  useEffect(() => {
-    const handler = () => setMobileMenuOpen(false);
-    window.addEventListener("scroll", handler);
-    return () => window.removeEventListener("scroll", handler);
-  }, []);
-
-  const finalAmount = custom ? parseFloat(custom) : selected;
-
+export default function HomePage() {
   return (
-    <main className="min-h-screen bg-background text-foreground font-sans overflow-x-hidden">
+    <main className="bg-[#F7F4ED] text-[#171A1D]">
+      <HashRedirect />
+      <SiteHeader />
 
-      {/* NAV */}
-      <motion.nav
-        initial={{ y: -60, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/10"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
-          <Link href="/" className="text-white font-extrabold text-[15px] sm:text-lg tracking-tight leading-tight">One Leg B4 the Other</Link>
-          <div className="flex items-center gap-1.5 sm:gap-3 ml-auto">
-            <Link href="/shop" className="px-2 py-2 text-white text-[11px] sm:text-sm font-bold whitespace-nowrap hover:text-white/80">
-              Shop
-            </Link>
-            <a
-              href="#request"
-              className="px-2.5 sm:px-4 py-2 rounded-xl border border-white/40 text-white text-[11px] sm:text-sm font-bold whitespace-nowrap hover:bg-white hover:text-gray-900 transition-colors"
-            >
-              Request Pants
-            </a>
-            <a href="#donate">
-              <ShimmerButton
-                background="rgb(178,34,52)"
-                shimmerColor="#ffffff"
-                borderRadius="12px"
-                className="px-2.5 sm:px-6 py-2 text-[11px] sm:text-sm font-bold"
-              >
-                Donate Now
-              </ShimmerButton>
-            </a>
-            {/* Hamburger — all screen sizes */}
-            <button
-              className="flex flex-col gap-1.5 p-1.5"
-              onClick={() => setMobileMenuOpen((o) => !o)}
-              aria-label="Menu"
-            >
-              <span className={`block w-6 h-0.5 bg-white transition-all ${mobileMenuOpen ? "rotate-45 translate-y-2" : ""}`} />
-              <span className={`block w-6 h-0.5 bg-white transition-all ${mobileMenuOpen ? "opacity-0" : ""}`} />
-              <span className={`block w-6 h-0.5 bg-white transition-all ${mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-            </button>
+      <section className="border-b border-[#1C2E4A]/10">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 py-12 md:grid-cols-2 md:gap-14 md:px-8 md:py-16">
+          <div>
+            <h1 className="font-heading text-[40px] leading-[1.05] text-[#171A1D] md:text-[68px]">
+              Served With Honor.
+              <br />
+              Dressed With Dignity.
+            </h1>
+            <p className="mt-6 text-lg font-semibold leading-relaxed md:text-xl">{MISSION_LINE}</p>
+            <p className="mt-2 text-lg leading-relaxed text-[#3d4654]">You already paid for these.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/request" className="btn btn-primary">
+                Request Pants
+              </Link>
+              <Link href="/donate" className="btn btn-outline">
+                Donate
+              </Link>
+            </div>
           </div>
-        </div>
-        {mobileMenuOpen && (
-        <div className="absolute top-full left-0 right-0 z-40 bg-black/95 backdrop-blur-md border-b border-white/10">
-          <div className="flex flex-col p-4 gap-3">
-            <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="flex items-center px-4 py-3 rounded-xl bg-secondary border border-white/20 text-white font-bold hover:bg-secondary/80 transition-colors">
-              🛍️ Shop - Issued With Honor Tee
-            </Link>
-            <Link href="/advertise" onClick={() => setMobileMenuOpen(false)} className="flex items-center px-4 py-3 rounded-xl bg-secondary border border-white/20 text-white font-bold hover:bg-secondary/80 transition-colors">
-              📣 Become a Sponsor
-            </Link>
-            <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="flex items-center px-4 py-3 rounded-xl bg-secondary border border-white/20 text-white font-bold hover:bg-secondary/80 transition-colors">
-              🇺🇸 Accountability
-            </Link>
-            <a href="#request" onClick={() => setMobileMenuOpen(false)} className="flex items-center px-4 py-3 rounded-xl bg-secondary border border-white/20 text-white font-bold hover:bg-secondary/80 transition-colors">
-              👖 Request Pants
-            </a>
-            <a href="#newsletter" onClick={() => setMobileMenuOpen(false)} className="flex items-center px-4 py-3 rounded-xl bg-secondary border border-white/20 text-white font-bold hover:bg-secondary/80 transition-colors">
-              📬 Newsletter
-            </a>
-            <a href="#donate" onClick={() => setMobileMenuOpen(false)} className="flex items-center px-4 py-3 rounded-xl bg-[#b22234] text-white font-bold hover:bg-[#8b0000] transition-colors">
-              ❤️ Donate Now
-            </a>
-          </div>
-        </div>
-        )}
-      </motion.nav>
-
-      {/* HERO */}
-      <section className="relative min-h-screen flex items-end pb-16 overflow-hidden bg-black pt-28 sm:pt-24">
-        <div className="absolute inset-0 bg-gradient-to-b from-black via-gray-950 to-black" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_30%_40%,rgba(178,34,52,0.35),transparent)]" />
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-[radial-gradient(ellipse_80%_80%_at_100%_0%,rgba(60,59,110,0.30),transparent)]" />
-        <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJub2lzZSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsdGVyPSJ1cmwoI25vaXNlKSIgb3BhY2l0eT0iMSIvPjwvc3ZnPg==')]" />
-
-        <div className="relative z-10 max-w-6xl mx-auto px-6 w-full">
-          <div className="flex items-end justify-between gap-12">
-          <div className="max-w-2xl">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
-              <Badge className="mb-6 bg-white/10 text-white border border-white/20 text-sm px-4 py-1.5 font-semibold backdrop-blur-sm">
-                🇺🇸 Proud Supporter of U.S. Military Veterans
-              </Badge>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.7 }}
-              className="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-[1.0] tracking-tight"
-            >
-              Served With Honor.<br />
-              <span className="text-primary">Dressed With Dignity.</span>
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.45, duration: 0.6 }}
-              className="text-xs font-bold tracking-[0.25em] text-gray-500 uppercase mb-2"
-            >
-              Beyond the Uniform · Est. {FOUNDED_YEAR} · Sioux Falls, South Dakota
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-lg md:text-xl text-gray-300 max-w-xl mb-4 leading-relaxed font-semibold"
-            >
-              {MISSION_LINE}
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.6 }}
-              className="text-base text-gray-400 max-w-xl mb-10 leading-relaxed"
-            >
-              You already paid for these.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7, duration: 0.6 }}
-              className="flex flex-col gap-3 mb-10"
-            >
-              <div className="flex flex-row gap-3">
-                <a
-                  href="#request"
-                  className="flex-1 inline-flex items-center justify-center h-14 px-3 rounded-2xl bg-white text-gray-900 text-sm sm:text-lg font-bold text-center leading-tight hover:bg-gray-100 transition-colors"
-                >
-                  Request Pants
-                </a>
-                <a href="#donate" className="flex-1">
-                  <ShimmerButton
-                    background="rgb(178,34,52)"
-                    shimmerColor="#ffffff"
-                    borderRadius="16px"
-                    className="h-14 w-full px-3 text-sm sm:text-lg font-bold whitespace-normal text-center leading-tight"
-                  >
-                    Help a Veteran Now →
-                  </ShimmerButton>
-                </a>
-              </div>
-              <a href="#story" className="text-sm font-semibold text-white/80 underline underline-offset-4 w-fit hover:text-white">
-                Our Story
-              </a>
-            </motion.div>
-          </div>
-
-          {/* Logo - right side of hero */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
-            className="hidden lg:flex flex-col items-center justify-end pb-8 shrink-0"
-          >
+          <div className="relative aspect-[5/4] overflow-hidden rounded-[5px]">
             <Image
-              src="/logo.png"
-              alt="One Leg B4 the Other logo"
-              width={720}
-              height={720}
+              src="/images/hero-booth-event.jpg"
+              alt="One Leg B4 the Other team at their booth during a veterans event"
+              fill
               priority
-              className="w-[460px] h-auto"
-              style={{ filter: 'drop-shadow(0 0 60px rgba(178,34,52,0.6)) drop-shadow(0 0 120px rgba(60,59,110,0.4))' }}
+              sizes="(max-width: 768px) 100vw, 560px"
+              className="object-cover object-center"
             />
-          </motion.div>
           </div>
         </div>
       </section>
 
-      <NewsCoverage />
-
-      {/* ANIMATED STATS */}
-      <section className="bg-primary py-14 px-6">
-        <div className="max-w-3xl mx-auto grid grid-cols-2 gap-3 sm:gap-8 text-center">
-          {HOME_STATS.map((s, i) => (
-            <BlurFade key={s.label} delay={i * 0.15} inView>
-              <p className="text-4xl md:text-5xl font-extrabold text-white min-w-0">
-                {s.kind === "number" ? (
-                  <>
-                    <NumberTicker value={s.value} className="text-white" />
-                    {s.suffix}
-                  </>
-                ) : (
-                  s.value
-                )}
-              </p>
-              <p className="text-primary-foreground/80 text-xs sm:text-sm mt-2">{s.label}</p>
-            </BlurFade>
-          ))}
+      <section className="border-b border-[#1C2E4A]/10 bg-[#F7F4ED]">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-2 divide-x divide-y divide-[#1C2E4A]/15 md:grid-cols-4 md:divide-y-0">
+          <p className="px-5 py-6 text-center text-sm font-semibold md:text-base">
+            {STATES_SERVED} States and Counting
+          </p>
+          <p className="px-5 py-6 text-center text-sm font-semibold md:text-base">$0 Salaries, all volunteer</p>
+          <p className="px-5 py-6 text-center text-sm font-semibold md:text-base">
+            <Link href="/about" className="underline-offset-4 hover:underline">
+              As Seen On KELOLAND News
+            </Link>
+          </p>
+          <p className="px-5 py-6 text-center text-sm font-semibold md:text-base">501(c)(3)</p>
         </div>
       </section>
 
-      {/* WHAT WE DO */}
-      <section className="py-16 px-6 bg-card border-y border-border">
-        <div className="max-w-3xl mx-auto">
-          <BlurFade inView delay={0}>
-            <div className="rounded-3xl border border-border bg-background p-10 md:p-14 text-center">
-              <div className="text-5xl mb-6">👖</div>
-              <p className="text-xl md:text-2xl font-semibold leading-relaxed text-foreground">
-                {MISSION_DETAIL} Getting dressed with dignity is something they earned in uniform.
-              </p>
-            </div>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* FOUNDER STORY */}
-      <section className="py-20 px-6 bg-background" id="story">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-center">
-          <BlurFade delay={0} inView direction="right">
-            <div className="relative">
-              <div className="rounded-3xl overflow-hidden border border-border shadow-xl aspect-[4/5] relative">
-                <Image
-                  src="/images/joseph-christmas-sponsor.jpg"
-                  alt="Joseph Powell, founder of One Leg B4 the Other, with pants donated for veterans in Sioux Falls"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 480px"
-                  className="object-cover object-center"
-                />
-              </div>
-              <div className="absolute -bottom-4 -right-4 bg-primary text-primary-foreground rounded-2xl px-5 py-3 shadow-lg">
-                <p className="font-bold text-sm">Joseph Powell</p>
-                <p className="text-xs opacity-80">Founder</p>
-              </div>
-            </div>
-          </BlurFade>
-
-          <BlurFade delay={0.2} inView direction="left">
-            <div>
-              <Badge className="mb-4 bg-primary/10 text-primary border border-primary/20">How It Started</Badge>
-              <h2 className="text-3xl font-bold mb-5 leading-tight">A prayer. An epiphany. A movement.</h2>
-              <p className="text-muted-foreground leading-relaxed mb-4">
-                Joseph Powell comes from a family of veterans. His brother served. His grandfather served. When he asked God what to do with his life, the answer came the next morning while getting dressed.
-              </p>
-              <p className="text-muted-foreground leading-relaxed mb-4">
-                <strong className="text-foreground">Give pants to homeless and disabled veterans.</strong> That simple. Each pair brand new, dignified, and delivered with genuine respect.
-              </p>
-              <p className="text-muted-foreground leading-relaxed mb-8">
-                They served without knowing how it would turn out. We&rsquo;re here to show up for them.
-              </p>
-              <div className="flex justify-center">
-                {STORY_STATS.map((s) => (
-                  <div key={s.label} className="w-full max-w-[220px] text-center p-4 rounded-2xl bg-card border border-border">
-                    <p className="text-2xl font-extrabold text-primary">
-                      <NumberTicker value={s.value} className="text-primary" />{s.suffix ?? ""}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* PRESIDENT MESSAGE */}
-      <section className="py-20 px-6 bg-background border-t border-border">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-[minmax(0,280px)_1fr] gap-10 items-start">
-          <BlurFade inView delay={0} direction="right">
-            <figure className="mx-auto w-full max-w-[280px] md:max-w-none">
-              <div className="rounded-3xl overflow-hidden border border-border shadow-xl bg-card">
-                <Image
-                  src="/images/veteran-pants-fitting.jpg"
-                  alt="Matthew Hummel holding a pair of jeans"
-                  width={900}
-                  height={1600}
-                  sizes="(max-width: 768px) 280px, 280px"
-                  className="w-full h-auto"
-                />
-              </div>
-              <figcaption className="mt-3 text-center text-sm text-muted-foreground">
-                Matthew Hummel holding a pair of jeans
-              </figcaption>
-            </figure>
-          </BlurFade>
-          <BlurFade inView delay={0.1} direction="left">
-            <Badge className="mb-6 bg-primary/10 text-primary border border-primary/20">A Message from the President</Badge>
-            <div className="relative">
-              <div className="absolute -top-6 -left-4 text-9xl text-primary/10 font-serif leading-none select-none">&ldquo;</div>
-              <blockquote className="relative z-10 space-y-4 text-lg leading-relaxed text-foreground">
-                <p>I proudly served as an aircraft maintenance and crash recovery technician for 20 years. When a jet went down, I led the team that went out there. We had a great team &mdash; one that hoped we&rsquo;d never be needed. Nobody wants a situation like that to happen.</p>
-                <p>Coming home, I saw veterans struggling with things that also shouldn&rsquo;t be happening. Basic things. Nobody was really focusing on something a lot of people take for granted &mdash; having clothing that fits. We know what we wear affects how we feel, and we saw a real opportunity to do more for our community than most.</p>
-                <p>So we did something about it.</p>
-                <p>It&rsquo;s not complicated. A veteran needs pants &mdash; we get them pants. We show up, share some stories, and hope those pants help spark that inner soldier or airman in them. After all, they gave everything. The least we can do is show up.</p>
-              </blockquote>
-              <div className="mt-8 flex items-center gap-4">
-                <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-primary/20">
-                  <Image
-                    src="/images/matthew-hummel.webp"
-                    alt="Matthew Hummel, President"
-                    fill
-                    sizes="96px"
-                    className="object-cover"
-                    style={{ objectPosition: "50% 40%" }}
-                  />
-                </div>
-                <div>
-                  <p className="font-bold text-foreground">Matthew Hummel</p>
-                  <p className="text-sm text-muted-foreground">President &middot; U.S. Air Force Veteran &middot; 20 Years of Service</p>
-                </div>
-              </div>
-            </div>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* MEET THE TEAM */}
-      <section className="py-16 px-6 bg-card border-t border-border">
-        <div className="max-w-5xl mx-auto">
-          <BlurFade inView delay={0}>
-            <div className="text-center mb-10">
-              <Badge className="mb-3 bg-primary/10 text-primary border border-primary/20">The People Behind the Mission</Badge>
-              <h2 className="text-2xl font-bold">Meet the Team</h2>
-            </div>
-          </BlurFade>
-          <div className="flex flex-wrap justify-center gap-8">
-            {LEADERSHIP.map((member, i) => (
-              <BlurFade key={member.name} inView delay={i * 0.15} className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)]">
-                <div className="text-center">
-                  <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary/20 mx-auto mb-4 bg-secondary text-secondary-foreground flex items-center justify-center">
-                    {member.image ? (
-                      <Image
-                        src={member.image}
-                        alt={member.imageAlt ?? member.name}
-                        fill
-                        sizes="192px"
-                        className="object-cover"
-                        style={{ objectPosition: member.imagePosition ?? "50% 20%" }}
-                      />
-                    ) : (
-                      <span className="text-2xl font-bold tracking-wide" aria-hidden="true">{member.initials}</span>
-                    )}
-                  </div>
-                  <p className="font-bold text-foreground text-lg">{member.name}</p>
-                  <p className="text-xs text-primary font-semibold mb-3">{member.role}</p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{member.detail}</p>
-                </div>
-              </BlurFade>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="accountability" className="py-16 px-6 bg-background border-t border-border">
-        <div className="max-w-3xl mx-auto">
-          <BlurFade inView delay={0}>
-            <Badge className="mb-3 bg-primary/10 text-primary border border-primary/20">Accountability</Badge>
-            <h2 className="text-2xl font-bold mb-3">Veteran-led. Public record. Sioux Falls.</h2>
-            <p className="text-muted-foreground leading-relaxed mb-4">{MISSION_LINE} {MISSION_DETAIL}</p>
-            <p className="text-sm leading-relaxed mb-2">
-              501(c)(3) · Established {FOUNDED_YEAR} · EIN{" "}
-              <a href={IRS_TEOS_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">{EIN}</a>
-              {" "}(IRS Tax Exempt Organization Search)
+      <section className="py-16 md:py-28">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-2 md:px-8">
+          <div>
+            <h2 className="font-heading text-[36px] leading-tight md:text-[44px]">Are You a Veteran in Need?</h2>
+            <p className="mt-5 text-lg leading-relaxed text-[#3d4654]">
+              If you&apos;re a veteran facing hardship, we&apos;ll ship pants to you at no charge. Know a vet who needs help? Fill this out on their behalf.
             </p>
-            <p className="text-sm text-muted-foreground mb-2">{formatAddressLine()}</p>
-            <p className="text-sm mb-1">
-              <PhoneLink className="font-semibold text-primary" />
-              {" · "}
-              <ContactEmail className="font-semibold text-primary" />
-            </p>
-            <PhoneNote className="text-sm text-muted-foreground mb-4" />
-            <SocialLinks className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-4" />
-            <a href="/about" className="text-sm font-bold text-primary underline">Full accountability page</a>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* DONATION FORM */}
-      <section className="py-20 px-6 bg-background" id="donate">
-        <div className="max-w-xl mx-auto">
-          <BlurFade inView delay={0}>
-            <div className="text-center mb-10">
-              <Badge className="mb-3 bg-primary/10 text-primary border border-primary/20">Make an Impact</Badge>
-              <h2 className="text-4xl font-extrabold tracking-tight">Fund a Veteran&rsquo;s Dignity</h2>
-            </div>
-          </BlurFade>
-
-          <BlurFade inView delay={0.1}>
-            {/* Mode toggle */}
-            <div className="flex rounded-2xl bg-card border border-border p-1.5 mb-6">
-              {(["monthly", "once"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => { setMode(m); setSelected(PAIR_COST_DOLLARS); setCustom(""); }}
-                  className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${
-                    mode === m
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {m === "monthly" ? "📅 Monthly" : "💛 One Time"}
-                </button>
+            <ol className="mt-8 divide-y divide-[#1C2E4A]/15 border-y border-[#1C2E4A]/15">
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="py-5">
+                  <p className="text-sm font-semibold text-[#B22234]">Step {index + 1}</p>
+                  <h3 className="mt-1 font-heading text-2xl">{step.title}</h3>
+                  <p className="mt-1 text-base leading-relaxed text-[#3d4654]">{step.text}</p>
+                </li>
               ))}
-            </div>
-
-            {mode === "monthly" && (
-              <div className="mb-5 p-4 rounded-2xl bg-secondary/10 border border-secondary/20 text-sm text-center text-foreground">
-                Monthly donors are the backbone of our mission. <strong>Cancel anytime.</strong>
-              </div>
-            )}
-
-            {/* Amount grid */}
-            <div className="grid grid-cols-3 gap-3 mb-4">
-              {PRESET_AMOUNTS.map((amount) => (
-                <motion.button
-                  key={amount}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => { setSelected(amount); setCustom(""); }}
-                  className={`rounded-2xl border-2 py-4 font-bold transition-all ${
-                    selected === amount && !custom
-                      ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20"
-                      : "border-border bg-card hover:border-primary hover:text-primary"
-                  }`}
-                >
-                  ${amount}
-                </motion.button>
-              ))}
-            </div>
-
-            {/* Custom */}
-            <div className="relative mb-6">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-bold">$</span>
-              <Input
-                type="number"
-                placeholder="Custom amount"
-                value={custom}
-                onChange={(e) => { setCustom(e.target.value); setSelected(null); }}
-                className="pl-10 h-14 text-base rounded-2xl border-2 focus:border-primary"
-              />
-            </div>
-
-            {/* Impact */}
-            {finalAmount && !isNaN(finalAmount) && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-6 p-5 rounded-2xl bg-primary/8 border border-primary/20 text-sm"
-              >
-                <p className="text-foreground">⚡ Your <strong>${finalAmount}</strong> goes directly to putting veterans on their feet. Thank you.</p>
-              </motion.div>
-            )}
-
-            <Separator className="mb-6" />
-            <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
-
-            <ShimmerButton
-              background="rgb(178,34,52)"
-              shimmerColor="#ffffff"
-              borderRadius="16px"
-              className="w-full h-16 text-xl font-extrabold"
-              disabled={!finalAmount || isNaN(Number(finalAmount)) || donating}
-              onClick={handleDonate}
-            >
-              {donating
-                ? "Redirecting..."
-                : finalAmount
-                ? `Donate $${finalAmount}${mode === "monthly" ? "/mo" : ""} →`
-                : "Choose an Amount"}
-            </ShimmerButton>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              <span>🔒 Secure & encrypted</span>
-              <span>·</span>
-              <span>🏅 501(c)(3) tax-deductible</span>
-              <span>·</span>
-              <span>✅ Cancel anytime</span>
-              <span>·</span>
-              <a href="/donation-policy" className="underline hover:text-foreground">Donation & refund policy</a>
-            </div>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* HOW WE SPEND IT */}
-      <section className="py-16 px-6 bg-card border-t border-border">
-        <div className="max-w-4xl mx-auto">
-          <BlurFade inView delay={0}>
-            <div className="text-center mb-10">
-              <h2 className="text-2xl font-bold">Where Your Money Goes</h2>
-              <p className="text-muted-foreground mt-2 text-sm">We are volunteer-driven and lean by design.</p>
-            </div>
-          </BlurFade>
-          <BlurFade inView delay={0.1}>
-            <p className="text-center text-lg font-semibold max-w-2xl mx-auto">{PROCEEDS_STATEMENT}</p>
-          </BlurFade>
-        </div>
-      </section>
-
-      <SponsorsSection />
-
-      {/* VETERAN REQUEST */}
-      <section className="py-20 px-6 bg-card border-t border-border" id="request">
-        <div className="max-w-2xl mx-auto">
-          <BlurFade inView delay={0}>
-            <div className="text-center mb-10">
-              <Badge className="mb-3 bg-secondary/10 text-secondary border border-secondary/20">Are You a Veteran in Need?</Badge>
-              <h2 className="text-4xl font-extrabold tracking-tight mb-3">Request Pants – No Cost to You</h2>
-              <p className="text-muted-foreground leading-relaxed max-w-lg mx-auto">
-                If you&rsquo;re a veteran facing hardship, we&rsquo;ll ship pants to you at no charge.
-                Know a vet who needs help? Fill this out on their behalf. Every request is reviewed by a person.
+            </ol>
+            <div className="mt-8">
+              <Link href="/request" className="btn btn-primary">
+                Request Pants
+              </Link>
+              <p className="mt-4 text-base">
+                Call <PhoneLink className="font-semibold underline underline-offset-4" /> anytime.
               </p>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Questions? Call <PhoneLink className="font-semibold text-foreground" />.
-              </p>
-              <PhoneNote className="mt-1 text-sm text-muted-foreground" />
-              <div className="mt-4 inline-flex gap-6 text-sm text-muted-foreground">
-                <span>✅ U.S. Military Veteran</span>
-                <span>·</span>
-                <span>✅ Ships free to your door</span>
-                <span>·</span>
-                <span>✅ No cost ever</span>
-              </div>
+              <PhoneNote className="mt-1 text-sm text-[#3d4654]" />
             </div>
-          </BlurFade>
-          <BlurFade inView delay={0.1}>
-            <div className="bg-background rounded-3xl border border-border p-8">
-              <VeteranRequestForm />
-            </div>
-            <p className="text-center text-xs text-muted-foreground mt-4">
-              <a href="/privacy" className="underline font-semibold hover:text-foreground">Privacy policy</a>
-              {" "}— what this form collects, who sees it, and how to ask us to delete it.
-            </p>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* MERCH */}
-      <section id="merch" className="py-16 px-6 bg-background border-t border-border">
-        <div className="max-w-4xl mx-auto">
-          <BlurFade inView delay={0}>
-            <div className="text-center mb-10">
-              <h2 className="text-2xl font-bold mb-3">Wear the Mission</h2>
-              <p className="text-muted-foreground max-w-lg mx-auto">
-                Every shirt sold helps provide pants.
-              </p>
-            </div>
-          </BlurFade>
-
-          <BlurFade inView delay={0.1}>
-            <motion.div
-              whileHover={{ y: -2 }}
-              className="bg-card border-2 border-border rounded-3xl overflow-hidden md:flex max-w-3xl mx-auto shadow-md"
-            >
-              {/* Shirt Images - Front & Back */}
-              <div className="md:w-1/2 bg-gray-50 flex flex-col items-center justify-center p-6 gap-3">
-                <div className="flex gap-3 w-full justify-center">
-                  <div className="flex-1 text-center">
-                    <img
-                      src="https://files.cdn.printful.com/files/ddf/ddf2a7cb5e629596c28f07090b1b6267_preview.png"
-                      alt="Issued With Honor T-Shirt Front"
-                      className="w-full object-contain rounded-xl"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1 font-semibold uppercase tracking-wide">Front</p>
-                  </div>
-                  <div className="flex-1 text-center">
-                    <img
-                      src="https://files.cdn.printful.com/files/41d/41da7341d45d419700c8d017bfd67428_preview.png"
-                      alt="Issued With Honor T-Shirt Back"
-                      className="w-full object-contain rounded-xl"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1 font-semibold uppercase tracking-wide">Back</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Product Info */}
-              <div className="md:w-1/2 p-8 flex flex-col justify-center">
-                <span className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Limited Edition</span>
-                <h3 className="text-2xl font-extrabold mb-1">Issued With Honor</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  White tee · Front logo · &quot;Issued With Honor&quot; back
-                </p>
-
-                <div className="flex items-baseline gap-2 mb-5">
-                  <span className="text-3xl font-extrabold">$45</span>
-                  <span className="text-sm text-muted-foreground line-through"></span>
-                </div>
-
-                <p className="text-xs text-emerald-600 font-semibold mb-5 flex items-center gap-1">
-                  <span>✓</span> Your purchase helps provide pants for veterans
-                </p>
-
-                {/* Size Selector */}
-                <div className="mb-5">
-                  <p className="text-xs font-bold uppercase tracking-widest mb-2">Select Size</p>
-                  <div className="flex flex-wrap gap-2">
-                    {["XS", "S", "M", "L", "XL", "2XL", "3XL"].map((size) => (
-                      <button
-                        key={size}
-                        onClick={() => setMerchSize(size)}
-                        className={`border rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus:outline-none ${
-                          merchSize === size
-                            ? "bg-primary border-primary text-white"
-                            : "border-border hover:border-primary hover:text-primary"
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                  {!merchSize && <p className="text-xs text-amber-500 mt-2 font-semibold">👆 Pick a size to unlock checkout</p>}
-                </div>
-
-                <button
-                  onClick={handleMerchCheckout}
-                  disabled={!merchSize || merchLoading}
-                  className="w-full py-3 rounded-xl font-bold text-base text-white transition-all"
-                  style={{
-                    background: merchSize && !merchLoading ? "rgb(178,34,52)" : "rgb(150,150,150)",
-                    cursor: merchSize && !merchLoading ? "pointer" : "not-allowed",
-                  }}
-                >
-                  {merchLoading ? "Redirecting..." : merchSize ? `Buy Now - ${merchSize} / $45` : "Select a Size"}
-                </button>
-
-                <p className="text-xs text-muted-foreground text-center mt-3">
-                  Ships via Printful · Print on demand · No inventory
-                </p>
-              </div>
-            </motion.div>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* IMPACT GALLERY */}
-      <section id="impact" className="py-16 px-6 bg-muted/40 border-t border-border">
-        <div className="max-w-4xl mx-auto">
-          <BlurFade inView delay={0}>
-            <div className="text-center mb-10">
-              <h2 className="text-2xl font-bold mb-3">Mission in Action</h2>
-              <p className="text-muted-foreground max-w-lg mx-auto">
-                Real veterans. Real dignity. See where every dollar goes.
-              </p>
-            </div>
-          </BlurFade>
-
-          {/* Photo grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {[
-              { src: "/images/pants-delivery-june2026-1.jpg", label: "Delivering With Honor" },
-              { src: "/images/pants-delivery-june2026-2.jpg", label: "Hands-On Mission" },
-              { src: "/images/pants-delivery-june2026-3.jpg", label: "Veteran to Veteran" },
-              { src: "/images/delivery-day-kevin.jpg", label: "Delivery Day" },
-              { src: "/images/team-office-shirts.jpg", label: "Smiles & Handshakes" },
-              { src: "/images/team-selfie-office.jpg", label: "The Team" },
-              { src: "/images/booth-car-show.jpg", label: "Community Event" },
-              // Founder portrait was reused here as "Veteran Recipients".
-              // TODO(board): No separate recipient photo is in the repo. This existing shot shows donated pants.
-              { src: "/images/christmas-tree-donations.jpg", label: "Pants Ready to Give" },
-              { src: "/images/sorting-pants.jpg", label: "Behind the Scenes" },
-            ].map((photo, i) => (
-              <BlurFade key={i} inView delay={i * 0.1}>
-                <div className="aspect-square rounded-2xl overflow-hidden relative group">
-                  <Image
-                    src={photo.src}
-                    alt={`${photo.label}, One Leg B4 the Other in Sioux Falls`}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 280px"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                    <p className="text-xs text-white font-semibold">{photo.label}</p>
-                  </div>
-                </div>
-              </BlurFade>
-            ))}
           </div>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
-      <BlurFade inView delay={0}>
-        <section className="py-20 px-6 bg-black text-white text-center">
-          <div className="max-w-2xl mx-auto">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[5px]">
             <Image
-              src="/logo.png"
-              alt="One Leg B4 the Other logo"
-              width={72}
-              height={72}
-              className="mx-auto mb-6 h-14 w-auto"
+              src="/images/sorting-pants.jpg"
+              alt="New pants being sorted for a veteran request"
+              fill
+              sizes="(max-width: 768px) 100vw, 560px"
+              className="photo-warm object-cover"
             />
-            <h2 className="text-4xl font-extrabold mb-4">
-              They Came Home.<br />We Make Sure They Feel Like It.
+          </div>
+        </div>
+      </section>
+
+      <section id="story" className="bg-[#efeae0] py-16 md:py-28">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-2 md:px-8">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[5px]">
+            <Image
+              src="/images/joseph-christmas-sponsor.jpg"
+              alt="Joseph Powell, founder of One Leg B4 the Other, with pants donated for veterans in Sioux Falls"
+              fill
+              sizes="(max-width: 768px) 100vw, 560px"
+              className="photo-warm object-cover object-center"
+            />
+          </div>
+          <div>
+            <h2 className="font-heading text-[36px] leading-tight md:text-[44px]">A prayer. An epiphany. A movement.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-[#3d4654]">
+              Joseph Powell comes from a family of veterans. His brother served. His grandfather served. When he asked God what to do with his life, the answer came the next morning while getting dressed.
+            </p>
+            <p className="mt-4 text-lg leading-relaxed text-[#3d4654]">
+              <strong className="text-[#171A1D]">Give pants to homeless and disabled veterans.</strong> That simple. Each pair brand new, dignified, and delivered with genuine respect.
+            </p>
+            <blockquote className="mt-8 border-l-2 border-[#B22234] pl-5">
+              <p className="font-heading text-2xl leading-snug">
+                It&apos;s not complicated. A veteran needs pants — we get them pants.
+              </p>
+              <footer className="mt-3 text-sm text-[#3d4654]">Matthew Hummel, President</footer>
+            </blockquote>
+            <Link href="/about" className="mt-6 inline-block text-base font-semibold text-[#1C2E4A] underline underline-offset-4">
+              Read the full story
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 md:py-28">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <h2 className="font-heading text-[36px] leading-tight md:text-[44px]">Mission in Action</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {ACTION_PHOTOS.map((photo) => (
+              <div key={photo.src} className="relative aspect-[4/5] overflow-hidden rounded-[5px]">
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 380px"
+                  className={`${photo.warm ? "photo-warm " : ""}object-cover`}
+                  style={{ objectPosition: photo.position }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="team" className="border-y border-[#1C2E4A]/10 bg-white py-16 md:py-28">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <h2 className="font-heading text-[36px] leading-tight md:text-[44px]">Meet the Team</h2>
+          <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
+            {LEADERSHIP.map((member) => (
+              <article key={member.name} className="text-center">
+                <div className="relative mx-auto aspect-[4/5] w-full max-w-[200px] overflow-hidden rounded-[5px] bg-[#F7F4ED]">
+                  {member.image && (
+                    <Image
+                      src={member.image}
+                      alt={member.imageAlt ?? member.name}
+                      fill
+                      sizes="200px"
+                      className="object-cover"
+                      style={{ objectPosition: member.imagePosition ?? "50% 20%" }}
+                    />
+                  )}
+                </div>
+                <h3 className="mt-4 font-heading text-xl">{member.name}</h3>
+                <p className="mt-1 text-sm text-[#3d4654]">{member.role}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#1C2E4A] py-16 text-[#F7F4ED] md:py-28">
+        <div className="mx-auto grid max-w-[1200px] gap-12 px-5 md:grid-cols-2 md:px-8">
+          <div>
+            <h2 className="font-heading text-[36px] leading-tight md:text-[44px]">
+              They Came Home. We Make Sure They Feel Like It.
             </h2>
-            <p className="text-gray-400 mb-8 text-lg">
+            <p className="mt-5 text-lg leading-relaxed text-[#F7F4ED]/85">
               They gave their time, their health, their years. We show up so they come home to dignity.
             </p>
-            <a href="#donate">
-              <ShimmerButton
-                background="rgb(178,34,52)"
-                shimmerColor="#ffffff"
-                borderRadius="16px"
-                className="h-14 px-12 text-lg font-bold mx-auto"
-              >
-                Donate Now →
-              </ShimmerButton>
-            </a>
           </div>
-        </section>
-      </BlurFade>
+          <div>
+            <p className="font-heading text-3xl">$0 Salaries, all volunteer</p>
+            <p className="mt-3 text-lg leading-relaxed text-[#F7F4ED]/85">{PROCEEDS_STATEMENT}</p>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <Link href="/donate" className="btn bg-[#F7F4ED] text-[#1C2E4A] hover:bg-white">
+                Donate
+              </Link>
+              <Link href="/about" className="text-base font-semibold text-[#F7F4ED] underline underline-offset-4">
+                Accountability
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {/* FOOTER */}
-      <section id="newsletter" className="py-16 px-6 bg-gray-950 border-t border-white/10">
-        <div className="max-w-2xl mx-auto text-center">
-          <NewsletterSignup />
+      <section className="py-16 md:py-24">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 md:grid-cols-[280px_1fr] md:px-8">
+          <div className="relative aspect-square overflow-hidden rounded-[5px] bg-white">
+            <Image
+              src="/shirt-front-mockup.jpg"
+              alt="Issued With Honor T-shirt"
+              fill
+              sizes="280px"
+              className="object-contain"
+            />
+          </div>
+          <div>
+            <h2 className="font-heading text-[36px] leading-tight md:text-[44px]">Wear the Mission</h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#3d4654]">
+              Every shirt sold helps provide pants.
+            </p>
+            <Link href="/shop" className="btn btn-primary mt-8">
+              Shop
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -41,7 +41,7 @@ export default function NewsletterThankYou() {
       {/* CTA buttons */}
       <div className="flex flex-col sm:flex-row gap-4 w-full max-w-sm">
         <Link
-          href="/#donate"
+          href="/donate"
           className="flex-1 text-center py-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-colors"
         >
           ❤️ Donate Now

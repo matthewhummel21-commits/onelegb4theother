@@ -25,12 +25,12 @@
   "shortcuts": [
     {
       "name": "Donate",
-      "url": "/#donate",
+      "url": "/donate",
       "description": "Make a donation"
     },
     {
       "name": "Request Pants",
-      "url": "/#request",
+      "url": "/request",
       "description": "Request pants as a veteran"
     },
     {

@@ -113,7 +113,7 @@ export function buildWelcomeEmailHtml(firstName?: string): string {
               <table cellpadding="0" cellspacing="0" style="margin-bottom:32px;">
                 <tr>
                   <td style="background:#b22234;border-radius:12px;">
-                    <a href="${SITE_URL}/#donate" style="display:inline-block;padding:16px 36px;color:#ffffff;font-size:16px;font-weight:900;text-decoration:none;letter-spacing:0.02em;">
+                    <a href="${SITE_URL}/donate" style="display:inline-block;padding:16px 36px;color:#ffffff;font-size:16px;font-weight:900;text-decoration:none;letter-spacing:0.02em;">
                       Help a Veteran Now →
                     </a>
                   </td>
@@ -143,7 +143,7 @@ export function buildWelcomeEmailHtml(firstName?: string): string {
               <p style="color:#374151;font-size:12px;margin:0;">
                 <a href="https://onelegb4theother.com" style="color:#6b7280;text-decoration:none;">Website</a>
                 &nbsp;·&nbsp;
-                <a href="https://onelegb4theother.com/#donate" style="color:#6b7280;text-decoration:none;">Donate</a>
+                <a href="https://onelegb4theother.com/donate" style="color:#6b7280;text-decoration:none;">Donate</a>
                 &nbsp;·&nbsp;
                 <a href="https://onelegb4theother.com/shop" style="color:#6b7280;text-decoration:none;">Shop</a>
               </p>

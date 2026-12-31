@@ -98,7 +98,7 @@ export default function AdvertisePage() {
             One Leg B4 the Other
           </Link>
           <Link
-            href="/#donate"
+            href="/donate"
             className="px-4 py-2 rounded-xl bg-[#B22234] text-white text-sm font-bold hover:bg-[#8B1A27] transition-colors"
           >
             Donate

@@ -88,6 +88,16 @@ export default function AboutPage() {
           </dl>
           <p className="text-sm text-muted-foreground mb-12">{PROCEEDS_STATEMENT}</p>
 
+          <h2 className="text-2xl font-bold mb-4">A Message from the President</h2>
+          <blockquote className="space-y-4 text-lg leading-relaxed text-foreground mb-6">
+            <p>I proudly served as an aircraft maintenance and crash recovery technician for 20 years. When a jet went down, I led the team that went out there. We had a great team &mdash; one that hoped we&rsquo;d never be needed. Nobody wants a situation like that to happen.</p>
+            <p>Coming home, I saw veterans struggling with things that also shouldn&rsquo;t be happening. Basic things. Nobody was really focusing on something a lot of people take for granted &mdash; having clothing that fits. We know what we wear affects how we feel, and we saw a real opportunity to do more for our community than most.</p>
+            <p>So we did something about it.</p>
+            <p>It&rsquo;s not complicated. A veteran needs pants &mdash; we get them pants. We show up, share some stories, and hope those pants help spark that inner soldier or airman in them. After all, they gave everything. The least we can do is show up.</p>
+          </blockquote>
+          <p className="font-bold mb-1">Matthew Hummel</p>
+          <p className="text-sm text-muted-foreground mb-12">President &middot; U.S. Air Force Veteran &middot; 20 Years of Service</p>
+
           <h2 className="text-2xl font-bold mb-6">Leadership</h2>
           <div className="flex flex-wrap justify-center gap-8 mb-12">
             {LEADERSHIP.map((member) => (

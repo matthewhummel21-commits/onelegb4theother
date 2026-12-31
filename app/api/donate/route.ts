@@ -40,8 +40,8 @@ export async function POST(req: NextRequest) {
         payment_method_types: ["card"],
         mode: "subscription",
         line_items: [{ price: price.id, quantity: 1 }],
-        success_url: `${origin}/#donate?donated=1`,
-        cancel_url: `${origin}/#donate`,
+        success_url: `${origin}/donate?donated=1`,
+        cancel_url: `${origin}/donate`,
         metadata: { donation: "true", amount: String(numeric), mode: "monthly" },
       });
 
@@ -65,8 +65,8 @@ export async function POST(req: NextRequest) {
             quantity: 1,
           },
         ],
-        success_url: `${origin}/#donate?donated=1`,
-        cancel_url: `${origin}/#donate`,
+        success_url: `${origin}/donate?donated=1`,
+        cancel_url: `${origin}/donate`,
         metadata: { donation: "true", amount: String(numeric), mode: "once" },
       });
 
