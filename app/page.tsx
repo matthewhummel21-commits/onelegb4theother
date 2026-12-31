@@ -32,7 +32,6 @@ import {
   PAIR_COST_DOLLARS,
   PAIRS_POLICY,
   STORY_STATS,
-  VETERANS_WAITING,
   formatAddressLine,
 } from "@/lib/site";
 
@@ -204,7 +203,7 @@ export default function DonationPage() {
               transition={{ delay: 0.5, duration: 0.6 }}
               className="text-lg md:text-xl text-gray-300 max-w-xl mb-4 leading-relaxed font-semibold"
             >
-              We provide the pants. Veterans put their best foot forward.
+              {MISSION_LINE}
             </motion.p>
 
             <motion.p
@@ -213,7 +212,7 @@ export default function DonationPage() {
               transition={{ delay: 0.6, duration: 0.6 }}
               className="text-base text-gray-400 max-w-xl mb-10 leading-relaxed"
             >
-              Right now, <strong className="text-white">{VETERANS_WAITING} veterans</strong> are on our waiting list. The only thing stopping us is funding.
+              You already paid for these.
             </motion.p>
 
             <motion.div
@@ -265,8 +264,7 @@ export default function DonationPage() {
                 />
               </div>
               <p className="text-sm text-gray-400">
-                <span className="text-white font-semibold">{GOAL_PROGRESS_PERCENT}%</span> of {FUNDS_GOAL_PERIOD_LABEL} ·{" "}
-                <span className="text-primary font-semibold">{VETERANS_WAITING} veterans on the waitlist</span>
+                <span className="text-white font-semibold">{GOAL_PROGRESS_PERCENT}%</span> of {FUNDS_GOAL_PERIOD_LABEL}
               </p>
             </motion.div>
           </div>

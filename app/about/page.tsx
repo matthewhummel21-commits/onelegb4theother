@@ -25,7 +25,6 @@ import {
   SITE_NAME,
   STATES_REACHED,
   VETERANS_SUPPORTED,
-  VETERANS_WAITING,
   formatAddressLine,
 } from "@/lib/site";
 
@@ -38,7 +37,6 @@ export const metadata: Metadata = pageMetadata({
 
 const IMPACT = [
   { value: `${VETERANS_SUPPORTED}+`, label: "Veterans supported" },
-  { value: String(VETERANS_WAITING), label: "On the waitlist" },
   { value: String(STATES_REACHED), label: "States reached" },
   { value: String(COMMUNITY_SUPPORTERS), label: "Community supporters" },
   { value: `${CENTS_OF_EVERY_DOLLAR_TO_VETERANS}¢`, label: "Of every $1 to veterans" },

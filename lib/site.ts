@@ -19,7 +19,7 @@
  *
  * Still UNCONFIRMED — awaiting the board:
  * - FUNDS_RAISED, FUNDS_GOAL, FUNDS_GOAL_PERIOD_LABEL ("monthly goal")
- * - VETERANS_WAITING, VETERANS_SUPPORTED, STATES_REACHED, COMMUNITY_SUPPORTERS
+ * - VETERANS_SUPPORTED, STATES_REACHED, COMMUNITY_SUPPORTERS
  * - CENTS_OF_EVERY_DOLLAR_TO_VETERANS (94) vs MONEY_ALLOCATION (90 / 7 / 3)
  * - SOCIAL_LINKS (profile URLs are not in the repo)
  * - NEWS_STORIES urls (Keloland article URLs are not in the repo)
@@ -67,7 +67,7 @@ export function formatStreetAddress(): string {
 }
 
 /** Existing home-page mission line. */
-export const MISSION_LINE = "We provide the pants. Veterans put their best foot forward.";
+export const MISSION_LINE = "New jeans for vets who need them.";
 
 /** Existing home-page explanation, with the confirmed pairs wording. */
 export const MISSION_DETAIL =
@@ -82,12 +82,6 @@ export const FUNDS_RAISED = 11340;
 export const FUNDS_GOAL = 20000;
 export const FUNDS_GOAL_PERIOD_LABEL = "monthly goal";
 export const GOAL_PROGRESS_PERCENT = Math.round((FUNDS_RAISED / FUNDS_GOAL) * 100);
-
-/**
- * UNCONFIRMED — awaiting the board.
- * Hero and progress bar say this count. Stat tiles add a "+" (see HOME_STATS).
- */
-export const VETERANS_WAITING = 33;
 
 /** UNCONFIRMED — awaiting the board. Home-page stat tile. */
 export const VETERANS_SUPPORTED = 500;
@@ -143,13 +137,13 @@ export const MONEY_ALLOCATION = [
 
 export const HOME_STATS = [
   { value: VETERANS_SUPPORTED, suffix: "+", label: "Veterans Supported" },
-  { value: VETERANS_WAITING, suffix: "+", label: "On the Waitlist Now" },
+  { value: STATES_REACHED, suffix: "", label: "States Reached" },
   { value: CENTS_OF_EVERY_DOLLAR_TO_VETERANS, suffix: "¢", label: "Of every $1 to veterans" },
 ] as const;
 
 export const STORY_STATS = [
   { value: STATES_REACHED, suffix: "", label: "States Reached" },
-  { value: VETERANS_WAITING, suffix: "+", label: "On the Waitlist" },
+  { value: VETERANS_SUPPORTED, suffix: "+", label: "Veterans Supported" },
   { value: COMMUNITY_SUPPORTERS, suffix: "", label: "Community Supporters" },
 ] as const;
 
