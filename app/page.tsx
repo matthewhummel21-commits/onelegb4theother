@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -34,6 +34,7 @@ import {
 const PRESET_AMOUNTS = [20, 35, 50, 100, 500, 1000];
 
 export default function DonationPage() {
+  const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState<"monthly" | "once">("monthly");
   const [selected, setSelected] = useState<number | null>(PAIR_COST_DOLLARS);
   const [custom, setCustom] = useState("");
@@ -93,12 +94,7 @@ export default function DonationPage() {
     <main className="min-h-screen bg-background text-foreground font-sans overflow-x-hidden">
 
       {/* NAV */}
-      <motion.nav
-        initial={{ y: -60, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/10"
-      >
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
           <Link href="/" className="text-white font-extrabold text-[15px] sm:text-lg tracking-tight leading-tight">One Leg B4 the Other</Link>
           <div className="flex items-center gap-1.5 sm:gap-3 ml-auto">
@@ -157,66 +153,46 @@ export default function DonationPage() {
           </div>
         </div>
         )}
-      </motion.nav>
+      </nav>
 
       {/* HERO */}
-      <section className="relative min-h-screen flex items-end pb-16 overflow-hidden bg-black pt-28 sm:pt-24">
+      <section className="relative flex items-center overflow-hidden bg-black pt-24 pb-8 md:min-h-[65vh] md:pt-24 md:pb-10">
         <div className="absolute inset-0 bg-gradient-to-b from-black via-gray-950 to-black" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_30%_40%,rgba(178,34,52,0.35),transparent)]" />
         <div className="absolute top-0 right-0 w-1/2 h-full bg-[radial-gradient(ellipse_80%_80%_at_100%_0%,rgba(60,59,110,0.30),transparent)]" />
         <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJub2lzZSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsdGVyPSJ1cmwoI25vaXNlKSIgb3BhY2l0eT0iMSIvPjwvc3ZnPg==')]" />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 w-full">
+        <motion.div
+          className="relative z-10 max-w-6xl mx-auto px-6 w-full"
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
+        >
           <div className="flex items-end justify-between gap-12">
           <div className="max-w-2xl">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
+            <div>
               <Badge className="mb-6 bg-white/10 text-white border border-white/20 text-sm px-4 py-1.5 font-semibold backdrop-blur-sm">
                 🇺🇸 Proud Supporter of U.S. Military Veterans
               </Badge>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.7 }}
-              className="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-[1.0] tracking-tight"
-            >
+            <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-[1.0] tracking-tight">
               Served With Honor.<br />
               <span className="text-primary">Dressed With Dignity.</span>
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.45, duration: 0.6 }}
-              className="text-xs font-bold tracking-[0.25em] text-gray-500 uppercase mb-2"
-            >
+            </h1>
+            <p className="text-xs font-bold tracking-[0.25em] text-gray-500 uppercase mb-2">
               Beyond the Uniform · Est. {FOUNDED_YEAR} · Sioux Falls, South Dakota
-            </motion.p>
+            </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-lg md:text-xl text-gray-300 max-w-xl mb-4 leading-relaxed font-semibold"
-            >
+            <p className="text-lg md:text-xl text-gray-300 max-w-xl mb-4 leading-relaxed font-semibold">
               {MISSION_LINE}
-            </motion.p>
+            </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.6 }}
-              className="text-base text-gray-400 max-w-xl mb-10 leading-relaxed"
-            >
+            <p className="text-base text-gray-400 max-w-xl mb-10 leading-relaxed">
               You already paid for these.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7, duration: 0.6 }}
-              className="flex flex-col gap-3 mb-10"
-            >
+            <div className="flex flex-col gap-3 mb-10">
               <div className="flex flex-row gap-3">
                 <a
                   href="#request"
@@ -238,16 +214,11 @@ export default function DonationPage() {
               <a href="#story" className="text-sm font-semibold text-white/80 underline underline-offset-4 w-fit hover:text-white">
                 Our Story
               </a>
-            </motion.div>
+            </div>
           </div>
 
           {/* Logo - right side of hero */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
-            className="hidden lg:flex flex-col items-center justify-end pb-8 shrink-0"
-          >
+          <div className="hidden lg:flex flex-col items-center justify-end pb-8 shrink-0">
             <Image
               src="/logo.png"
               alt="One Leg B4 the Other logo"
@@ -257,9 +228,9 @@ export default function DonationPage() {
               className="w-[460px] h-auto"
               style={{ filter: 'drop-shadow(0 0 60px rgba(178,34,52,0.6)) drop-shadow(0 0 120px rgba(60,59,110,0.4))' }}
             />
-          </motion.div>
           </div>
-        </div>
+          </div>
+        </motion.div>
       </section>
 
       <NewsCoverage />

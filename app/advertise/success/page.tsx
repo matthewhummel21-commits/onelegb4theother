@@ -1,18 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ContactEmail, PhoneLink, PhoneNote } from "@/components/site-contact";
 
 export default function AdvertiseSuccessPage() {
   return (
     <main className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-6">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="text-center max-w-lg"
-      >
+      <div className="text-center max-w-lg">
         <div className="text-6xl mb-6">🎖️</div>
         <h1 className="text-4xl font-extrabold tracking-tight mb-4">You&apos;re In.</h1>
         <p className="text-white/60 text-lg leading-relaxed mb-8">
@@ -28,7 +22,7 @@ export default function AdvertiseSuccessPage() {
         >
           Back to Main Site
         </Link>
-      </motion.div>
+      </div>
     </main>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactEmail, PhoneLink, PhoneNote } from "@/components/site-contact";
 import { HoneypotField } from "@/components/honeypot-field";
@@ -108,11 +107,7 @@ export default function AdvertisePage() {
 
       {/* Hero */}
       <section className="pt-32 pb-12 px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+        <div>
           <span className="inline-block text-xs font-bold tracking-widest text-[#B22234] uppercase mb-4">
             Sponsor Opportunities
           </span>
@@ -122,7 +117,7 @@ export default function AdvertisePage() {
           <p className="text-white/60 text-lg max-w-2xl mx-auto leading-relaxed">
             Partner with One Leg B4 the Other and put your brand in front of a loyal, mission-driven community of veterans, donors, and supporters — across our newsletter, website, social media, and live events.
           </p>
-        </motion.div>
+        </div>
       </section>
 
       {/* Tier cards */}
@@ -132,12 +127,10 @@ export default function AdvertisePage() {
             Select a tier to get started
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            {TIERS.map((tier, i) => (
-              <motion.button
+            {TIERS.map((tier) => (
+              <button
                 key={tier.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
+                type="button"
                 onClick={() => setSelected(tier.id)}
                 className={`relative rounded-2xl border p-6 flex flex-col text-left transition-all cursor-pointer ${
                   selected === tier.id ? tier.selectedColor : `${tier.color} bg-white/[0.03] hover:bg-white/[0.06]`
@@ -170,7 +163,7 @@ export default function AdvertisePage() {
                     ✓ Selected
                   </div>
                 )}
-              </motion.button>
+              </button>
             ))}
           </div>
         </div>
@@ -180,11 +173,7 @@ export default function AdvertisePage() {
       <section className="py-12 px-6">
         <div className="max-w-lg mx-auto">
           {status === "sent" ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-16"
-            >
+            <div className="text-center py-16">
               <div className="text-5xl mb-4">🎖️</div>
               <h2 className="text-2xl font-extrabold mb-3">We&apos;ll be in touch.</h2>
               <p className="text-white/50 leading-relaxed">
@@ -193,12 +182,9 @@ export default function AdvertisePage() {
               <Link href="/" className="inline-block mt-8 text-sm text-white/40 hover:text-white/70 transition-colors underline">
                 Back to main site
               </Link>
-            </motion.div>
+            </div>
           ) : (
-            <motion.form
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
+            <form
               onSubmit={handleSubmit}
               className="relative flex flex-col gap-4"
             >
@@ -279,7 +265,7 @@ export default function AdvertisePage() {
               <p className="text-center text-xs text-white/20">
                 Quarterly commitment · We&apos;ll reach out within 48 hours to confirm
               </p>
-            </motion.form>
+            </form>
           )}
         </div>
       </section>
