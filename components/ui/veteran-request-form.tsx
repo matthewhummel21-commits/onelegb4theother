@@ -154,7 +154,7 @@ export function VeteranRequestForm() {
       if (!res.ok) throw new Error();
       setSubmitted(true);
     } catch {
-      alert(`Something went wrong. Please try again or call ${PHONE_DISPLAY}. ${PHONE_NOTE}.`);
+      alert(`Something went wrong. Please try again. ${PHONE_NOTE}`);
     } finally {
       setSubmitting(false);
     }

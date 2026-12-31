@@ -135,7 +135,7 @@ export function buildWelcomeEmailHtml(firstName?: string): string {
                 One Leg B4 the Other · ${formatAddressLine()} · <a href="tel:${PHONE_TEL}" style="color:#6b7280;text-decoration:none;">${PHONE_DISPLAY}</a> · ${CONTACT_EMAIL}
               </p>
               <p style="color:#374151;font-size:12px;margin:0 0 8px;">
-                ${PHONE_NOTE}.
+                ${PHONE_NOTE}
               </p>
               <p style="color:#374151;font-size:12px;margin:0 0 8px;">
                 EIN: ${EIN} · 501(c)(3) Nonprofit · Veteran-Led

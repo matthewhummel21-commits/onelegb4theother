@@ -10,7 +10,7 @@
  * - PAIRS_POLICY: "as many pairs as they need". Never "one pair" or "up to 7".
  * - CONTACT_EMAIL: Joseph@onelegb4theother.com (public inbox only; no personal emails)
  * - ADDRESS.suite: 203
- * - Phone (605) 777-7511, the 24/7 answering line (the office line is not staffed)
+ * - Phone (605) 777-7511. Call any time; a person calls back. Do not say the line rings someone live.
  * - Board, in order: Matthew Hummel, President; Andrew Miller, Vice President;
  *   Joseph Powell, Founder; Rachael Larson, Secretary; Daniel Armstrong, Board Member
  * - Income is a soft guideline (about 150% of the federal poverty level,
@@ -35,10 +35,10 @@ export const EIN = "99-3332965";
 /** IRS Tax Exempt Organization Search. Visitors look the EIN up here. */
 export const IRS_TEOS_URL = "https://apps.irs.gov/app/eos/";
 
-/** 24/7 answering line. The office phone is not staffed. */
+/** Public phone. Nearby copy must not say the line rings someone live. */
 export const PHONE_DISPLAY = "(605) 777-7511";
 export const PHONE_TEL = "+16057777511";
-export const PHONE_NOTE = "Call anytime, our answering line picks up 24/7";
+export const PHONE_NOTE = "Call (605) 777-7511 any time, and I will personally call you back.";
 
 /** Confirmed public contact. Do not publish anyone's personal email. */
 export const CONTACT_EMAIL = "Joseph@onelegb4theother.com";
