@@ -47,7 +47,7 @@ function RequestCard({
   const reviewIdFile = async (decision: "verified" | "rejected") => {
     if (!documentType) return;
     const label = decision === "verified" ? "verified" : "rejected";
-    if (!window.confirm(`Mark this ID as ${label} and permanently delete the file? This cannot be undone.`)) return;
+    if (!window.confirm(`Mark this proof as ${label} and permanently delete the file? This cannot be undone.`)) return;
     setIdBusy(true);
     try {
       const res = await fetch(`/api/admin/id-file/${req.id}/review`, {
@@ -144,7 +144,7 @@ function RequestCard({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 bg-blue-900/20 border border-blue-800/40 px-3 py-1.5 rounded-lg transition-colors"
           >
-            📎 View Uploaded ID
+            View proof of service
           </a>
           <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wide">
             Document type
@@ -166,7 +166,7 @@ function RequestCard({
               onClick={() => reviewIdFile("verified")}
               className="flex-1 px-3 py-2 rounded-lg bg-green-700 hover:bg-green-600 text-white text-xs font-bold disabled:opacity-50"
             >
-              {idBusy ? "Working..." : "Verified & delete file"}
+              {idBusy ? "Working..." : "Verify/Approve"}
             </button>
             <button
               type="button"
@@ -174,7 +174,7 @@ function RequestCard({
               onClick={() => reviewIdFile("rejected")}
               className="flex-1 px-3 py-2 rounded-lg bg-red-900 hover:bg-red-800 text-white text-xs font-bold disabled:opacity-50"
             >
-              Reject & delete file
+              Reject
             </button>
           </div>
         </div>
