@@ -7,13 +7,8 @@ import { ContactEmail, PhoneLink, PhoneNote, SocialLinks } from "@/components/si
 import { pageMetadata } from "@/lib/seo";
 import {
   ADDRESS,
-  COMMUNITY_SUPPORTERS,
   EIN,
   FOUNDED_YEAR,
-  FUNDS_GOAL,
-  FUNDS_GOAL_PERIOD_LABEL,
-  FUNDS_RAISED,
-  GOAL_PROGRESS_PERCENT,
   IRS_TEOS_URL,
   LEADERSHIP,
   MISSION_DETAIL,
@@ -38,7 +33,6 @@ export const metadata: Metadata = pageMetadata({
 const IMPACT = [
   { value: String(VETERANS_SUPPORTED), label: "Veterans supported" },
   { value: String(STATES_REACHED), label: "States reached" },
-  { value: String(COMMUNITY_SUPPORTERS), label: "Community supporters" },
   { value: PROCEEDS_STAT_VALUE, label: PROCEEDS_STAT_LABEL },
 ];
 
@@ -84,10 +78,9 @@ export default function AboutPage() {
 
           <h2 className="text-2xl font-bold mb-4">Published impact figures</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            These are the figures currently shown on our home page, including ${FUNDS_RAISED.toLocaleString()} raised
-            toward a ${FUNDS_GOAL.toLocaleString()} {FUNDS_GOAL_PERIOD_LABEL} ({GOAL_PROGRESS_PERCENT}%).
+            These are the figures currently shown on our home page.
           </p>
-          <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
+          <dl className="grid grid-cols-3 gap-3 mb-8">
             {IMPACT.map((item) => (
               <div key={item.label} className="rounded-2xl border border-border p-4">
                 <dt className="text-xs text-muted-foreground">{item.label}</dt>

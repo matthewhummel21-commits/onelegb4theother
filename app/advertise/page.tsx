@@ -18,7 +18,7 @@ const TIERS = [
     color: "border-slate-500",
     selectedColor: "border-slate-400 bg-slate-400/10 shadow-[0_0_0_2px_#94a3b8]",
     benefits: [
-      "Logo + name in newsletter footer (monthly, 150+ subscribers)",
+      "Logo + name in newsletter footer (monthly)",
       "Facebook thank-you post when you sign on",
       "Logo in Sponsors section on onelegb4theother.com",
       "Certificate of appreciation",

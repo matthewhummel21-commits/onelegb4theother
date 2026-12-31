@@ -20,10 +20,6 @@ import Link from "next/link";
 import {
   EIN,
   FOUNDED_YEAR,
-  FUNDS_GOAL,
-  FUNDS_GOAL_PERIOD_LABEL,
-  FUNDS_RAISED,
-  GOAL_PROGRESS_PERCENT,
   HOME_STATS,
   IRS_TEOS_URL,
   LEADERSHIP,
@@ -243,30 +239,6 @@ export default function DonationPage() {
                 Our Story
               </a>
             </motion.div>
-
-            {/* Progress Bar */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.85, duration: 0.6 }}
-              className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 max-w-lg"
-            >
-              <div className="flex justify-between text-sm mb-3">
-                <span className="text-white font-bold text-base">${FUNDS_RAISED.toLocaleString()} raised</span>
-                <span className="text-gray-400">Goal: ${FUNDS_GOAL.toLocaleString()}</span>
-              </div>
-              <div className="h-3 bg-white/10 rounded-full overflow-hidden mb-3">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${GOAL_PROGRESS_PERCENT}%` }}
-                  transition={{ delay: 1.1, duration: 1.2, ease: "easeOut" }}
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-red-400"
-                />
-              </div>
-              <p className="text-sm text-gray-400">
-                <span className="text-white font-semibold">{GOAL_PROGRESS_PERCENT}%</span> of {FUNDS_GOAL_PERIOD_LABEL}
-              </p>
-            </motion.div>
           </div>
 
           {/* Logo - right side of hero */}
@@ -359,9 +331,9 @@ export default function DonationPage() {
                 <strong className="text-foreground">Give pants to homeless and disabled veterans.</strong> That simple. Each pair brand new, dignified, and delivered with genuine respect.
               </p>
               <p className="text-muted-foreground leading-relaxed mb-8">
-                Because these veterans wrote a check with their lives, not knowing what the outcome would be. We owe them more than we give them.
+                They served without knowing how it would turn out. We&rsquo;re here to show up for them.
               </p>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 {STORY_STATS.map((s) => (
                   <div key={s.label} className="text-center p-4 rounded-2xl bg-card border border-border">
                     <p className="text-2xl font-extrabold text-primary">
@@ -770,7 +742,7 @@ export default function DonationPage() {
               They Came Home.<br />We Make Sure They Feel Like It.
             </h2>
             <p className="text-gray-400 mb-8 text-lg">
-              They gave everything — their time, their health, their years. The least we can do is make sure they come home to dignity.
+              They gave their time, their health, their years. We show up so they come home to dignity.
             </p>
             <a href="#donate">
               <ShimmerButton

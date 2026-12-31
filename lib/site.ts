@@ -18,8 +18,7 @@
  *   Never auto-deny.
  *
  * Still UNCONFIRMED — awaiting the board:
- * - FUNDS_RAISED, FUNDS_GOAL, FUNDS_GOAL_PERIOD_LABEL ("monthly goal")
- * - VETERANS_SUPPORTED, STATES_REACHED, COMMUNITY_SUPPORTERS
+ * - VETERANS_SUPPORTED, STATES_REACHED
  * - Public money wording is confirmed: all proceeds go to veterans after direct clothing and shipping costs.
  * - SOCIAL_LINKS (profile URLs are not in the repo)
  * - NEWS_STORIES urls (Keloland article URLs are not in the repo)
@@ -73,24 +72,11 @@ export const MISSION_LINE = "New pants for vets who need them.";
 export const MISSION_DETAIL =
   "Veterans receive new civilian pants, given with respect.";
 
-/**
- * UNCONFIRMED — awaiting the board.
- * Home progress bar: $11,340 raised of a $20,000 goal, labeled "monthly goal".
- * Whether that goal is actually monthly has not been confirmed. Do not relabel it.
- */
-export const FUNDS_RAISED = 11340;
-export const FUNDS_GOAL = 20000;
-export const FUNDS_GOAL_PERIOD_LABEL = "monthly goal";
-export const GOAL_PROGRESS_PERCENT = Math.round((FUNDS_RAISED / FUNDS_GOAL) * 100);
-
 /** UNCONFIRMED — awaiting the board. Home-page stat tile. */
 export const VETERANS_SUPPORTED = 420;
 
 /** UNCONFIRMED — awaiting the board. Founder-story tile on the home page. */
 export const STATES_REACHED = 7;
-
-/** UNCONFIRMED — awaiting the board. Founder-story tile on the home page. */
-export const COMMUNITY_SUPPORTERS = 933;
 
 /** Default donation amount on the form. Not a price per veteran. */
 export const PAIR_COST_DOLLARS = 35;
@@ -127,7 +113,6 @@ export const HOME_STATS = [
 export const STORY_STATS = [
   { value: STATES_REACHED, suffix: "", label: "States Reached" },
   { value: VETERANS_SUPPORTED, suffix: "", label: "Veterans Supported" },
-  { value: COMMUNITY_SUPPORTERS, suffix: "", label: "Community Supporters" },
 ] as const;
 
 /** The request form promises pants at no charge to the veteran. */
