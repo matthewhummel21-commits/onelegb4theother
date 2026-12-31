@@ -543,7 +543,6 @@ export function VeteranRequestForm() {
                   <li>DD-214 (black out your Social Security number)</li>
                   <li>Proof-of-service letter from VA.gov</li>
                 </ul>
-                <p className="text-sm text-foreground">If you don&apos;t have any of these, call (605) 777-7511 anytime and talk to Maya. We&apos;ll follow up if we need anything else.</p>
                 <p className="text-sm text-foreground">Your proof photo is deleted as soon as we verify it, and we never share your information.</p>
                 {!idFile ? (
                   <button
