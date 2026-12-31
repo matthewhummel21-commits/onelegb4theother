@@ -333,8 +333,8 @@ function InfoRow({ label, value, className }: { label: string; value?: string | 
 }
 
 const TAB_CONFIG: { id: Tab; label: string; emoji: string; color: string }[] = [
-  { id: "needs_call", label: "Needs Call", emoji: "📞", color: "text-amber-400 border-amber-500" },
   { id: "pending", label: "Pending Review", emoji: "⏳", color: "text-blue-400 border-blue-500" },
+  { id: "needs_call", label: "Needs Call", emoji: "📞", color: "text-amber-400 border-amber-500" },
   { id: "approved", label: "Approved / Shipped", emoji: "✅", color: "text-green-400 border-green-500" },
   { id: "denied", label: "Denied", emoji: "✗", color: "text-red-400 border-red-500" },
   { id: "newsletter", label: "Newsletter", emoji: "📧", color: "text-purple-400 border-purple-500" },
@@ -950,7 +950,7 @@ function ManualAddModal({ onClose, onAdded }: { onClose: () => void; onAdded: (r
 }
 
 export default function DashboardClient({ needsCall, pending, approved, denied }: Props) {
-  const [activeTab, setActiveTab] = useState<Tab>("needs_call");
+  const [activeTab, setActiveTab] = useState<Tab>("pending");
   const [localNeedsCall, setLocalNeedsCall] = useState(needsCall);
   const [localPending, setLocalPending] = useState(pending);
   const [localApproved, setLocalApproved] = useState(approved);
