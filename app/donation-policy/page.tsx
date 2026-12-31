@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InnerPage } from "@/components/inner-page";
 import { ContactEmail, PhoneLink, PhoneNote } from "@/components/site-contact";
 import { pageMetadata } from "@/lib/seo";
-import { EIN, PAIR_COST_DOLLARS, PAIRS_POLICY, SITE_NAME } from "@/lib/site";
+import { EIN, SITE_NAME } from "@/lib/site";
 
 /**
  * DRAFT for board review. Not legal advice and not yet adopted.
@@ -36,8 +36,7 @@ export default function DonationPolicyPage() {
                 as tax-deductible. Please keep your receipt and check with your own tax advisor.
               </p>
               <p className="mt-3">
-                ${PAIR_COST_DOLLARS} is about what jeans cost on our donation form. Veterans receive {PAIRS_POLICY}.
-                You can give another amount, once or monthly.
+                You can give any amount, once or monthly.
               </p>
             </section>
 

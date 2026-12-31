@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, EIN, PAIR_COST_DOLLARS, PAIRS_POLICY, PHONE_DISPLAY, PHONE_NOTE, PHONE_TEL, SITE_URL, formatAddressLine } from "@/lib/site";
+import { CONTACT_EMAIL, EIN, PHONE_DISPLAY, PHONE_NOTE, PHONE_TEL, SITE_URL, formatAddressLine } from "@/lib/site";
 
 export function buildWelcomeEmailHtml(firstName?: string): string {
   const name = firstName ? firstName.trim() : null
@@ -107,7 +107,7 @@ export function buildWelcomeEmailHtml(firstName?: string): string {
 
               <!-- CTA -->
               <p style="color:#d1d5db;font-size:15px;line-height:1.6;margin:0 0 24px;">
-                You already paid for these. $${PAIR_COST_DOLLARS} is about what jeans cost. Veterans receive ${PAIRS_POLICY}.
+                You already paid for these.
               </p>
 
               <table cellpadding="0" cellspacing="0" style="margin-bottom:32px;">

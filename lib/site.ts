@@ -7,7 +7,7 @@
  * The shop's "100% to veterans, no overhead" claim is not in this file.
  *
  * Confirmed by the board president:
- * - PAIRS_POLICY: "as many pairs as they need". Never "one pair" or "up to 7".
+ * - Do not publish a pairs-per-veteran quantity.
  * - CONTACT_EMAIL: Joseph@onelegb4theother.com (public inbox only; no personal emails)
  * - ADDRESS.suite: 203
  * - Phone (605) 777-7511. Call any time; a person calls back. Do not say the line rings someone live.
@@ -71,7 +71,7 @@ export const MISSION_LINE = "New pants for vets who need them.";
 
 /** Existing home-page explanation, with the confirmed pairs wording. */
 export const MISSION_DETAIL =
-  "Veterans receive new civilian pants — as many pairs as they need — given with respect.";
+  "Veterans receive new civilian pants, given with respect.";
 
 /**
  * UNCONFIRMED — awaiting the board.
@@ -84,21 +84,15 @@ export const FUNDS_GOAL_PERIOD_LABEL = "monthly goal";
 export const GOAL_PROGRESS_PERCENT = Math.round((FUNDS_RAISED / FUNDS_GOAL) * 100);
 
 /** UNCONFIRMED — awaiting the board. Home-page stat tile. */
-export const VETERANS_SUPPORTED = 500;
+export const VETERANS_SUPPORTED = 420;
 
 /** UNCONFIRMED — awaiting the board. Founder-story tile on the home page. */
-export const STATES_REACHED = 12;
+export const STATES_REACHED = 7;
 
 /** UNCONFIRMED — awaiting the board. Founder-story tile on the home page. */
 export const COMMUNITY_SUPPORTERS = 933;
 
-/**
- * Confirmed by the board. Use this everywhere a quantity of pants is described.
- * Never write "one pair" or "up to 7".
- */
-export const PAIRS_POLICY = "as many pairs as they need";
-
-/** Approximate cost of jeans on the donation form. Not a per-veteran cap. */
+/** Default donation amount on the form. Not a price per veteran. */
 export const PAIR_COST_DOLLARS = 35;
 
 /**
@@ -136,14 +130,14 @@ export const MONEY_ALLOCATION = [
 ] as const;
 
 export const HOME_STATS = [
-  { value: VETERANS_SUPPORTED, suffix: "+", label: "Veterans Supported" },
+  { value: VETERANS_SUPPORTED, suffix: "", label: "Veterans Supported" },
   { value: STATES_REACHED, suffix: "", label: "States Reached" },
   { value: CENTS_OF_EVERY_DOLLAR_TO_VETERANS, suffix: "¢", label: "Of every $1 to veterans" },
 ] as const;
 
 export const STORY_STATS = [
   { value: STATES_REACHED, suffix: "", label: "States Reached" },
-  { value: VETERANS_SUPPORTED, suffix: "+", label: "Veterans Supported" },
+  { value: VETERANS_SUPPORTED, suffix: "", label: "Veterans Supported" },
   { value: COMMUNITY_SUPPORTERS, suffix: "", label: "Community Supporters" },
 ] as const;
 

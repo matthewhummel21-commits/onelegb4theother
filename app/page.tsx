@@ -30,7 +30,6 @@ import {
   MISSION_LINE,
   MONEY_ALLOCATION,
   PAIR_COST_DOLLARS,
-  PAIRS_POLICY,
   STORY_STATS,
   formatAddressLine,
 } from "@/lib/site";
@@ -91,7 +90,6 @@ export default function DonationPage() {
   }, []);
 
   const finalAmount = custom ? parseFloat(custom) : selected;
-  const isJeansPair = finalAmount === PAIR_COST_DOLLARS;
 
   return (
     <main className="min-h-screen bg-background text-foreground font-sans overflow-x-hidden">
@@ -458,9 +456,6 @@ export default function DonationPage() {
             <div className="text-center mb-10">
               <Badge className="mb-3 bg-primary/10 text-primary border border-primary/20">Make an Impact</Badge>
               <h2 className="text-4xl font-extrabold tracking-tight">Fund a Veteran&rsquo;s Dignity</h2>
-              <p className="text-muted-foreground mt-3">
-                ${PAIR_COST_DOLLARS} is about what jeans cost. Veterans receive {PAIRS_POLICY}.
-              </p>
             </div>
           </BlurFade>
 
@@ -503,9 +498,6 @@ export default function DonationPage() {
                   }`}
                 >
                   ${amount}
-                  {amount === PAIR_COST_DOLLARS && (
-                    <span className="block text-xs font-normal opacity-70 mt-0.5">about a pair of jeans</span>
-                  )}
                 </motion.button>
               ))}
             </div>
@@ -529,11 +521,7 @@ export default function DonationPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-6 p-5 rounded-2xl bg-primary/8 border border-primary/20 text-sm"
               >
-                {isJeansPair ? (
-                  <p className="text-foreground">⚡ <strong>${PAIR_COST_DOLLARS}</strong> is about what jeans cost. Veterans receive {PAIRS_POLICY}.</p>
-                ) : (
-                  <p className="text-foreground">⚡ Your <strong>${finalAmount}</strong> goes directly to putting veterans on their feet. Thank you.</p>
-                )}
+                <p className="text-foreground">⚡ Your <strong>${finalAmount}</strong> goes directly to putting veterans on their feet. Thank you.</p>
               </motion.div>
             )}
 
@@ -605,7 +593,7 @@ export default function DonationPage() {
               <Badge className="mb-3 bg-secondary/10 text-secondary border border-secondary/20">Are You a Veteran in Need?</Badge>
               <h2 className="text-4xl font-extrabold tracking-tight mb-3">Request Pants – No Cost to You</h2>
               <p className="text-muted-foreground leading-relaxed max-w-lg mx-auto">
-                If you&rsquo;re a veteran facing hardship, we&rsquo;ll ship pants to you at no charge — {PAIRS_POLICY}.
+                If you&rsquo;re a veteran facing hardship, we&rsquo;ll ship pants to you at no charge.
                 Know a vet who needs help? Fill this out on their behalf. Every request is reviewed by a person.
               </p>
               <p className="mt-3 text-sm text-muted-foreground">
@@ -640,7 +628,7 @@ export default function DonationPage() {
             <div className="text-center mb-10">
               <h2 className="text-2xl font-bold mb-3">Wear the Mission</h2>
               <p className="text-muted-foreground max-w-lg mx-auto">
-                Every shirt sold helps provide pants. Veterans receive {PAIRS_POLICY}.
+                Every shirt sold helps provide pants.
               </p>
             </div>
           </BlurFade>

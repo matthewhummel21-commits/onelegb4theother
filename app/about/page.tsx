@@ -20,7 +20,6 @@ import {
   MISSION_DETAIL,
   MISSION_LINE,
   MONEY_ALLOCATION,
-  PAIRS_POLICY,
   PANT_OPTIONS_LABEL,
   SITE_NAME,
   STATES_REACHED,
@@ -36,11 +35,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const IMPACT = [
-  { value: `${VETERANS_SUPPORTED}+`, label: "Veterans supported" },
+  { value: String(VETERANS_SUPPORTED), label: "Veterans supported" },
   { value: String(STATES_REACHED), label: "States reached" },
   { value: String(COMMUNITY_SUPPORTERS), label: "Community supporters" },
   { value: `${CENTS_OF_EVERY_DOLLAR_TO_VETERANS}¢`, label: "Of every $1 to veterans" },
-  { value: "As needed", label: "Pairs per veteran" },
 ];
 
 export default function AboutPage() {
@@ -80,7 +78,6 @@ export default function AboutPage() {
             <PhoneNote className="mb-2 text-muted-foreground" />
             <p className="text-muted-foreground">
               Pants offered through the request form: {PANT_OPTIONS_LABEL}. No cost to the veteran.
-              Veterans receive {PAIRS_POLICY}.
             </p>
           </div>
 
