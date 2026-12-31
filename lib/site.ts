@@ -67,7 +67,7 @@ export function formatStreetAddress(): string {
 }
 
 /** Existing home-page mission line. */
-export const MISSION_LINE = "New jeans for vets who need them.";
+export const MISSION_LINE = "New pants for vets who need them.";
 
 /** Existing home-page explanation, with the confirmed pairs wording. */
 export const MISSION_DETAIL =
