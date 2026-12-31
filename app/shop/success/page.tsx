@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 function SuccessContent() {
@@ -18,8 +19,8 @@ function SuccessContent() {
       {/* NAV */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="/" className="text-white font-extrabold text-lg tracking-tight">One Leg B4 the Other</a>
-          <a href="/#donate" className="px-4 py-2 rounded-xl bg-[#b22234] text-white text-sm font-bold hover:bg-[#8b0000] transition-colors">Donate</a>
+          <Link href="/" className="text-white font-extrabold text-lg tracking-tight">One Leg B4 the Other</Link>
+          <Link href="/#donate" className="px-4 py-2 rounded-xl bg-[#b22234] text-white text-sm font-bold hover:bg-[#8b0000] transition-colors">Donate</Link>
         </div>
       </nav>
 
@@ -33,7 +34,7 @@ function SuccessContent() {
             <span className="text-[#b22234]">Real Difference.</span>
           </h1>
           <p className="text-white/60 text-lg max-w-xl mx-auto leading-relaxed">
-            Your shirt is in production. But more importantly — your $55 just funded a brand new pair of pants for a veteran who earned it.
+            Your shirt is in production. Purchases help provide pants.
           </p>
           {sessionId && (
             <p className="text-white/20 text-xs mt-4">Order ref: {sessionId.slice(-12).toUpperCase()}</p>
@@ -43,7 +44,7 @@ function SuccessContent() {
         {/* Impact cards */}
         <div className="grid md:grid-cols-3 gap-4 mb-12">
           {[
-            { icon: "👖", title: "Pants Funded", desc: "A veteran on our waitlist just moved one step closer to receiving a brand new pair of pants — with dignity." },
+            { icon: "👖", title: "Pants Funded", desc: "This order helps provide pants." },
             { icon: "📦", title: "Shirt In Production", desc: "Your Issued With Honor tee is being printed and fulfilled via Printful. Ships in 3–5 business days." },
             { icon: "🤝", title: "Mission Grows", desc: "Every purchase helps us tell the story and fund more veterans. You're part of building this movement." },
           ].map((card, i) => (
@@ -59,12 +60,10 @@ function SuccessContent() {
           ))}
         </div>
 
-        {/* Quote */}
         <div className="rounded-2xl border border-[#b22234]/30 bg-[#b22234]/10 p-8 text-center mb-12">
-          <p className="text-lg italic text-white/80 leading-relaxed mb-4">
-            &ldquo;They wrote a check with their lives, not knowing what the outcome would be. The least we can do is show up for them.&rdquo;
+          <p className="text-lg text-white/80 leading-relaxed">
+            Thanks for showing up for them.
           </p>
-          <p className="text-sm font-bold text-[#b22234]">— Matthew Hummel, President · U.S. Air Force Veteran · 20 Years of Service</p>
         </div>
 
         {/* Spread the word */}
@@ -92,24 +91,24 @@ function SuccessContent() {
 
         {/* CTAs */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
+          <Link
             href="/shop"
             className="px-8 py-4 rounded-2xl bg-[#b22234] text-white font-extrabold text-base hover:bg-[#8b0000] transition-colors text-center"
           >
             Buy Another Shirt
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#donate"
             className="px-8 py-4 rounded-2xl border-2 border-white/20 text-white font-extrabold text-base hover:bg-white/5 transition-colors text-center"
           >
             Make a Donation
-          </a>
-          <a
+          </Link>
+          <Link
             href="/"
             className="px-8 py-4 rounded-2xl border border-white/10 text-white/60 font-bold text-base hover:text-white hover:border-white/30 transition-colors text-center"
           >
             Back to Home
-          </a>
+          </Link>
         </div>
 
       </div>

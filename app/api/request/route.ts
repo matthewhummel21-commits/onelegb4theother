@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { put } from "@vercel/blob";
 import { initDb, insertRequest } from "@/lib/db";
+import { withinRateLimit } from "@/lib/rate-limit";
+import { HONEYPOT_FIELD, honeypotFilled } from "@/lib/honeypot";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -116,8 +118,19 @@ function buildEmailHtml(fields: Record<string, string>) {
   `;
 }
 
+const MAX_ID_BYTES = 8 * 1024 * 1024;
+const ID_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png"]);
+
+function clip(value: string | undefined, max: number): string {
+  return (value || "").slice(0, max);
+}
+
 export async function POST(req: NextRequest) {
   try {
+    if (!withinRateLimit(req, "pants-request", 5, 10 * 60 * 1000)) {
+      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    }
+
     // Ensure DB table exists
     await initDb();
 
@@ -150,6 +163,15 @@ export async function POST(req: NextRequest) {
       referredBy, notes,
     } = fields;
 
+    if (honeypotFilled(fields[HONEYPOT_FIELD])) {
+      return NextResponse.json({ success: true });
+    }
+
+    const required = [firstName, lastName, phone, address, city, state, zip];
+    if (required.some((value) => !String(value || "").trim()) || String(zip || "").trim().length < 5) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
     const fullName = `${firstName || ""} ${lastName || ""}`.trim();
     const fullAddress = `${address || ""}, ${city || ""}, ${state || ""} ${zip || ""}`.trim();
     const size = pantSize || (waist && inseam ? `${waist}x${inseam}` : "?");
@@ -161,13 +183,25 @@ export async function POST(req: NextRequest) {
     let idUploaded = false;
 
     if (idFile) {
+      const ext = idFile.name.split(".").pop()?.toLowerCase() || "";
+      if (!ID_EXTENSIONS.has(ext) || idFile.size > MAX_ID_BYTES) {
+        return NextResponse.json(
+          { error: "ID file must be a PDF, JPG, or PNG under 8 MB." },
+          { status: 400 }
+        );
+      }
       try {
-        const ext = idFile.name.split(".").pop()?.toLowerCase() || "bin";
-        const blobName = `vet-ids/${Date.now()}-${firstName || "unknown"}-${lastName || "unknown"}.${ext}`;
-        const blob = await put(blobName, idFile, { access: "public" });
-        idFilePath = blob.url;
+        const blobName = `vet-ids/${crypto.randomUUID()}.${ext}`;
+        const blob = await put(blobName, idFile, {
+          access: "private",
+          addRandomSuffix: true,
+          contentType: idFile.type || undefined,
+          cacheControlMaxAge: 60,
+        });
+        // Store the pathname, not a URL. The admin page reads it through a logged-in route.
+        idFilePath = blob.pathname;
         idUploaded = true;
-        console.log(`Uploaded ID to Vercel Blob: ${idFilePath}`);
+        console.log("Uploaded private ID file for a pants request");
       } catch (blobErr) {
         console.error("Vercel Blob upload error:", blobErr);
         // Continue without file — degrade gracefully
@@ -182,18 +216,18 @@ export async function POST(req: NextRequest) {
     // ── Save to Neon Postgres ────────────────────────────────────────────────
     const requestId = await insertRequest({
       status,
-      firstName: firstName || null,
-      lastName: lastName || null,
-      email: email || null,
-      phone: phone || null,
-      address: address || null,
-      city: city || null,
-      state: state || null,
-      zip: zip || null,
-      branch: branch || null,
-      yearsServed: yearsServed || null,
-      householdSize: householdSize || null,
-      annualIncome: annualIncome || null,
+      firstName: clip(firstName, 80) || null,
+      lastName: clip(lastName, 80) || null,
+      email: clip(email, 160) || null,
+      phone: clip(phone, 40) || null,
+      address: clip(address, 200) || null,
+      city: clip(city, 80) || null,
+      state: clip(state, 40) || null,
+      zip: clip(zip, 12) || null,
+      branch: clip(branch, 40) || null,
+      yearsServed: clip(yearsServed, 40) || null,
+      householdSize: clip(householdSize, 20) || null,
+      annualIncome: clip(annualIncome, 40) || null,
       pantType: pantType || null,
       pantFit: pantFit || null,
       pantColor: pantColor || null,
@@ -203,7 +237,7 @@ export async function POST(req: NextRequest) {
       waist: waist || null,
       inseam: inseam || null,
       referredBy: referredBy || null,
-      notes: notes || null,
+      notes: clip(notes, 2000) || null,
       idUploaded,
       idFilePath,
       verifiedBy: verifiedBy || null,
@@ -264,7 +298,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, requestId });
   } catch (err) {
     console.error("Request API error:", err);
-    const message = err instanceof Error ? err.message : "Failed to send";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

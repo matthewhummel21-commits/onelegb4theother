@@ -3,6 +3,18 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Input } from "@/components/ui/input";
+import { INCOME_GUIDELINE, PHONE_DISPLAY, PHONE_NOTE } from "@/lib/site";
+import { HoneypotField } from "@/components/honeypot-field";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
+
+const INCOME_RANGES = [
+  "Under $25,000",
+  "$25,000–$50,000",
+  "$50,000–$75,000",
+  "$75,000–$100,000",
+  "Over $100,000",
+  "Prefer not to say",
+];
 
 interface FormData {
   firstName: string;
@@ -68,6 +80,7 @@ export function VeteranRequestForm() {
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState(1); // 1 = forward, -1 = back
   const [form, setForm] = useState<FormData>(INITIAL);
+  const [companyWebsite, setCompanyWebsite] = useState("");
   const [idFile, setIdFile] = useState<File | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -118,9 +131,6 @@ export function VeteranRequestForm() {
       if (form.pantType === "jeans" && !form.inseam) e.inseam = "Required";
       if (form.pantType === "sweatpants" && !form.pantSize) e.pantSize = "Required";
     }
-    if (s === 5) {
-      if (!form.annualIncome.trim()) e.annualIncome = "Required — we use this to apply for grants";
-    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -142,12 +152,13 @@ export function VeteranRequestForm() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+      fd.append(HONEYPOT_FIELD, companyWebsite);
       if (idFile) fd.append("idFile", idFile);
       const res = await fetch("/api/request", { method: "POST", body: fd });
       if (!res.ok) throw new Error();
       setSubmitted(true);
     } catch {
-      alert("Something went wrong. Please try again or call (605) 277-2721.");
+      alert(`Something went wrong. Please try again. ${PHONE_NOTE}`);
     } finally {
       setSubmitting(false);
     }
@@ -230,7 +241,7 @@ export function VeteranRequestForm() {
             <div className="space-y-5">
               <div>
                 <h3 className="text-lg font-bold text-foreground mb-1">Who are you?</h3>
-                <p className="text-sm text-muted-foreground">Just the basics — we'll take care of the rest.</p>
+                <p className="text-sm text-muted-foreground">Just the basics — we&apos;ll take care of the rest.</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -261,7 +272,7 @@ export function VeteranRequestForm() {
             <div className="space-y-5">
               <div>
                 <h3 className="text-lg font-bold text-foreground mb-1">Where do we ship?</h3>
-                <p className="text-sm text-muted-foreground">We'll send the pants directly to your door, free of charge.</p>
+                <p className="text-sm text-muted-foreground">We&apos;ll send the pants directly to your door, free of charge.</p>
               </div>
               <div>
                 <label className={labelClass}>Street Address *</label>
@@ -473,21 +484,31 @@ export function VeteranRequestForm() {
                 <p className="text-sm text-muted-foreground">A little background helps us reach veterans most in need. Everything here is optional.</p>
               </div>
 
-              {/* Household income — required for grants */}
               <div className="rounded-xl border border-border bg-muted/30 p-5 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Household Income <span className="font-normal normal-case">(kept confidential)</span></p>
-                <p className="text-xs text-muted-foreground">We use this to apply for grants that help us serve more veterans.</p>
-                <div>
-                  <label className={labelClass}>Annual Household Income *</label>
-                  <Input value={form.annualIncome} onChange={set("annualIncome")} className={`${inputClass} ${errors.annualIncome ? "border-red-400" : ""}`} placeholder="e.g. $18,000" />
-                  {errors.annualIncome && <p className="text-xs text-red-500 mt-1">{errors.annualIncome}</p>}
+                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Household income <span className="font-normal normal-case">(optional)</span></p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{INCOME_GUIDELINE}</p>
+                <div className="flex flex-wrap gap-2">
+                  {INCOME_RANGES.map((range) => (
+                    <button
+                      key={range}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, annualIncome: prev.annualIncome === range ? "" : range }))}
+                      className={`px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all ${
+                        form.annualIncome === range
+                          ? "bg-primary border-primary text-white"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      {range}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               {/* ID upload */}
               <div className="rounded-xl border border-border bg-muted/30 p-5 space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Verify Service <span className="font-normal normal-case">(optional — speeds up approval)</span></p>
-                <p className="text-sm text-foreground">Upload your <strong>DD-214</strong> or <strong>Veteran ID</strong> to skip the verification call.</p>
+                <p className="text-sm text-foreground">Upload your <strong>DD-214</strong> or <strong>Veteran ID</strong> to skip the verification call. We use it only to verify veteran status, and we delete the file right after review.</p>
                 {!idFile ? (
                   <button
                     type="button"
@@ -511,7 +532,7 @@ export function VeteranRequestForm() {
                   </div>
                 )}
                 {!idFile && (
-                  <p className="text-xs text-muted-foreground">No file? No problem — we'll call you to verify instead.</p>
+                  <p className="text-xs text-muted-foreground">No file? No problem — we&apos;ll call you to verify instead.</p>
                 )}
                 <input ref={fileInputRef} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={e => setIdFile(e.target.files?.[0] || null)} />
               </div>
@@ -544,10 +565,12 @@ export function VeteranRequestForm() {
                   {form.wantsFollowUpCall && <span className="text-white text-xs font-bold">✓</span>}
                 </div>
                 <div>
-                  <p className="font-bold text-sm text-foreground">I'd welcome a follow-up call 📞</p>
+                  <p className="font-bold text-sm text-foreground">I&apos;d welcome a follow-up call 📞</p>
                   <p className="text-xs text-muted-foreground mt-0.5">Sometimes we just want to hear your story. No obligation — just a conversation.</p>
                 </div>
               </button>
+
+              <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
 
               {/* Submit */}
               <button

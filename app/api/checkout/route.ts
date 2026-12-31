@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+import { withinRateLimit } from "@/lib/rate-limit";
+import { safeSiteOrigin } from "@/lib/safe-origin";
+import { getStripe } from "@/lib/stripe";
+import { honeypotFilled } from "@/lib/honeypot";
 
 // T-shirt variants (small logo front + back print) - 432664066
 const SHIRT_VARIANTS: Record<string, number> = {
@@ -62,7 +63,14 @@ const SWEATS_VARIANTS: Record<string, Record<string, number>> = {
 
 export async function POST(req: NextRequest) {
   try {
-    const { product, size, color, promoCode } = await req.json();
+    if (!withinRateLimit(req, "checkout", 20, 10 * 60 * 1000)) {
+      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    }
+
+    const { product, size, color, promoCode, company_website: companyWebsite } = await req.json();
+    if (honeypotFilled(companyWebsite)) {
+      return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 400 });
+    }
     const isSweatpants = product === "sweatpants";
     const isHat = product === "hat";
     const isSocks = product === "socks";
@@ -126,7 +134,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid promo code" }, { status: 400 });
     }
 
-    const origin = req.headers.get("origin") || "https://onelegb4theother.org";
+    const origin = safeSiteOrigin(req.headers.get("origin"));
+    const stripe = getStripe();
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
@@ -215,7 +224,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: session.url });
   } catch (err: unknown) {
     console.error("Checkout error:", err);
-    const message = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

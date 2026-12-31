@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { buildNewsletterHtml, NewsletterData } from '@/lib/newsletter-template'
-
-const SECRET = process.env.NEWSLETTER_STATS_SECRET
+import { staffUnauthorized } from '@/lib/staff-auth'
+import { withinRateLimit } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
+  const denied = await staffUnauthorized(req, 'NEWSLETTER_STATS_SECRET')
+  if (denied) return denied
+
   const resend = new Resend(process.env.RESEND_API_KEY)
   const audienceId = process.env.RESEND_AUDIENCE_ID!
-
-  const secret = req.headers.get('x-secret')
-  if (SECRET && secret !== SECRET) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!withinRateLimit(req, 'newsletter-send', 5, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
   }
 
   let data: NewsletterData
@@ -44,8 +45,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, broadcastId: broadcast.data.id })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    console.error('[newsletter-send]', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    console.error('[newsletter-send]', err)
+    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
   }
 }

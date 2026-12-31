@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
+import { SiteFooter } from "@/components/site-footer";
+import { ContactEmail, PhoneLink, PhoneNote } from "@/components/site-contact";
+import { HoneypotField } from "@/components/honeypot-field";
 
 const TIERS = [
   {
@@ -14,7 +18,7 @@ const TIERS = [
     color: "border-slate-500",
     selectedColor: "border-slate-400 bg-slate-400/10 shadow-[0_0_0_2px_#94a3b8]",
     benefits: [
-      "Logo + name in newsletter footer (monthly, 150+ subscribers)",
+      "Logo + name in newsletter footer (monthly)",
       "Facebook thank-you post when you sign on",
       "Logo in Sponsors section on onelegb4theother.com",
       "Certificate of appreciation",
@@ -60,6 +64,7 @@ const TIERS = [
 export default function AdvertisePage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", business: "", email: "", message: "" });
+  const [companyWebsite, setCompanyWebsite] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function handleSubmit(e: React.FormEvent) {
@@ -70,7 +75,7 @@ export default function AdvertisePage() {
       const res = await fetch("/api/advertise-inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, tier: selected }),
+        body: JSON.stringify({ ...form, tier: selected, company_website: companyWebsite }),
       });
       if (res.ok) {
         setStatus("sent");
@@ -89,15 +94,15 @@ export default function AdvertisePage() {
       {/* Nav */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="/" className="text-white font-extrabold text-lg tracking-tight hover:opacity-80 transition-opacity">
+          <Link href="/" className="text-white font-extrabold text-lg tracking-tight hover:opacity-80 transition-opacity">
             One Leg B4 the Other
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#donate"
             className="px-4 py-2 rounded-xl bg-[#B22234] text-white text-sm font-bold hover:bg-[#8B1A27] transition-colors"
           >
             Donate
-          </a>
+          </Link>
         </div>
       </nav>
 
@@ -112,7 +117,7 @@ export default function AdvertisePage() {
             Sponsor Opportunities
           </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
-            Advertise With a Purpose
+            Become a Sponsor
           </h1>
           <p className="text-white/60 text-lg max-w-2xl mx-auto leading-relaxed">
             Partner with One Leg B4 the Other and put your brand in front of a loyal, mission-driven community of veterans, donors, and supporters — across our newsletter, website, social media, and live events.
@@ -185,9 +190,9 @@ export default function AdvertisePage() {
               <p className="text-white/50 leading-relaxed">
                 Thanks for reaching out. Someone from our team will contact you within 48 hours to discuss your sponsorship.
               </p>
-              <a href="/" className="inline-block mt-8 text-sm text-white/40 hover:text-white/70 transition-colors underline">
+              <Link href="/" className="inline-block mt-8 text-sm text-white/40 hover:text-white/70 transition-colors underline">
                 Back to main site
-              </a>
+              </Link>
             </motion.div>
           ) : (
             <motion.form
@@ -195,8 +200,9 @@ export default function AdvertisePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               onSubmit={handleSubmit}
-              className="flex flex-col gap-4"
+              className="relative flex flex-col gap-4"
             >
+              <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
               {selected && (
                 <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white/60 text-center">
                   Inquiring about: <span className="text-white font-bold">{selectedTier?.emoji} {selectedTier?.name} — {selectedTier?.price}/quarter</span>
@@ -256,7 +262,10 @@ export default function AdvertisePage() {
               )}
 
               {status === "error" && (
-                <p className="text-xs text-red-400 text-center">Something went wrong — email us at matthew@onelegb4theother.com</p>
+                <>
+                  <p className="text-xs text-red-400 text-center">Something went wrong — email <ContactEmail className="underline" /> or call <PhoneLink className="underline" />.</p>
+                  <PhoneNote className="text-xs text-white/50 text-center" />
+                </>
               )}
 
               <button
@@ -276,12 +285,7 @@ export default function AdvertisePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/10 py-10 px-6 text-center text-white/30 text-sm mt-8">
-        <p>One Leg B4 the Other · EIN 99-3332965 · 230 S Phillips Ave Suite 203, Sioux Falls SD 57104</p>
-        <p className="mt-1">
-          <a href="/" className="hover:text-white/60 transition-colors">← Back to main site</a>
-        </p>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

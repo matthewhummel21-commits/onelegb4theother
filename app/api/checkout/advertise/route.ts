@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+import { withinRateLimit } from "@/lib/rate-limit";
+import { safeSiteOrigin } from "@/lib/safe-origin";
+import { getStripe } from "@/lib/stripe";
 
 const PACKAGES: Record<string, { name: string; price: number; description: string }> = {
   patch: {
@@ -33,6 +33,10 @@ const PACKAGES: Record<string, { name: string; price: number; description: strin
 
 export async function POST(req: NextRequest) {
   try {
+    if (!withinRateLimit(req, "sponsor-checkout", 10, 10 * 60 * 1000)) {
+      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    }
+
     const { packageId } = await req.json();
 
     const pkg = PACKAGES[packageId];
@@ -40,7 +44,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid package" }, { status: 400 });
     }
 
-    const origin = req.headers.get("origin") || "https://onelegb4theother.com";
+    const origin = safeSiteOrigin(req.headers.get("origin"));
+    const stripe = getStripe();
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
@@ -75,7 +80,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: session.url });
   } catch (err: unknown) {
     console.error("Advertise checkout error:", err);
-    const message = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

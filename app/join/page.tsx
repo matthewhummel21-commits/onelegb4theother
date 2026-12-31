@@ -3,12 +3,14 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { HoneypotField } from '@/components/honeypot-field'
 
 export default function JoinPage() {
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [error, setError] = useState('')
+  const [companyWebsite, setCompanyWebsite] = useState('')
   const router = useRouter()
 
   async function handleSubmit(e: React.FormEvent) {
@@ -20,7 +22,7 @@ export default function JoinPage() {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, firstName }),
+        body: JSON.stringify({ email, firstName, company_website: companyWebsite }),
       })
 
       if (!res.ok) {
@@ -62,7 +64,8 @@ export default function JoinPage() {
       </p>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-3">
+      <form onSubmit={handleSubmit} className="relative w-full max-w-sm space-y-3">
+        <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
         <input
           type="text"
           value={firstName}
