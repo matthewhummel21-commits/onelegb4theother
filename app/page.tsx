@@ -19,6 +19,12 @@ const STEPS = [
 
 const ACTION_PHOTOS = [
   {
+    src: "/images/hero-booth-event.jpg",
+    alt: "One Leg B4 the Other team at their booth during a veterans event",
+    position: "50% 40%",
+    warm: false,
+  },
+  {
     src: "/images/booth-veterans-visit.jpg",
     alt: "Veterans visiting the One Leg B4 the Other booth",
     position: "58% 42%",
@@ -75,10 +81,10 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="relative aspect-[5/4] overflow-hidden rounded-[5px]">
+          <div className="relative aspect-[902/864] overflow-hidden rounded-[5px]">
             <Image
-              src="/images/hero-booth-event.jpg"
-              alt="One Leg B4 the Other team at their booth during a veterans event"
+              src="/images/hero-door-delivery.jpg"
+              alt="Volunteers delivering a bag of jeans to a veteran at his door"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 560px"
