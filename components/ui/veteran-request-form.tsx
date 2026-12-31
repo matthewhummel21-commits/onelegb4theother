@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Input } from "@/components/ui/input";
 import { INCOME_GUIDELINE, PHONE_DISPLAY, PHONE_NOTE } from "@/lib/site";
+import { HoneypotField } from "@/components/honeypot-field";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
 
 const INCOME_RANGES = [
   "Under $25,000",
@@ -78,6 +80,7 @@ export function VeteranRequestForm() {
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState(1); // 1 = forward, -1 = back
   const [form, setForm] = useState<FormData>(INITIAL);
+  const [companyWebsite, setCompanyWebsite] = useState("");
   const [idFile, setIdFile] = useState<File | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -149,6 +152,7 @@ export function VeteranRequestForm() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+      fd.append(HONEYPOT_FIELD, companyWebsite);
       if (idFile) fd.append("idFile", idFile);
       const res = await fetch("/api/request", { method: "POST", body: fd });
       if (!res.ok) throw new Error();
@@ -565,6 +569,8 @@ export function VeteranRequestForm() {
                   <p className="text-xs text-muted-foreground mt-0.5">Sometimes we just want to hear your story. No obligation — just a conversation.</p>
                 </div>
               </button>
+
+              <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
 
               {/* Submit */}
               <button

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { withinRateLimit } from "@/lib/rate-limit";
+import { honeypotFilled } from "@/lib/honeypot";
 
 const TIER_LABELS: Record<string, string> = {
   // Current tier IDs (updated May 2026)
@@ -21,7 +22,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    const { name, business, email, message, tier } = await req.json();
+    const { name, business, email, message, tier, company_website: companyWebsite } = await req.json();
+    if (honeypotFilled(companyWebsite)) {
+      return NextResponse.json({ ok: true });
+    }
 
     if (!name || !business || !email || !tier) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -75,7 +79,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (err: unknown) {
     console.error("Advertise inquiry error:", err);
-    const message = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

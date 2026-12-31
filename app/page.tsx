@@ -14,6 +14,7 @@ import { NewsCoverage } from "@/components/news-coverage";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactEmail, PhoneLink, PhoneNote, SocialLinks } from "@/components/site-contact";
+import { HoneypotField } from "@/components/honeypot-field";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -44,6 +45,7 @@ export default function DonationPage() {
   const [merchSize, setMerchSize] = useState<string | null>(null);
   const [merchLoading, setMerchLoading] = useState(false);
   const [donating, setDonating] = useState(false);
+  const [companyWebsite, setCompanyWebsite] = useState("");
 
   const handleDonate = async () => {
     if (!finalAmount || isNaN(Number(finalAmount)) || donating) return;
@@ -52,7 +54,7 @@ export default function DonationPage() {
       const res = await fetch("/api/donate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: finalAmount, mode }),
+        body: JSON.stringify({ amount: finalAmount, mode, company_website: companyWebsite }),
       });
       const data = await res.json();
       if (data.url) window.location.assign(data.url);
@@ -71,7 +73,7 @@ export default function DonationPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ size: merchSize }),
+        body: JSON.stringify({ size: merchSize, company_website: companyWebsite }),
       });
       const data = await res.json();
       if (data.url) window.location.assign(data.url);
@@ -526,6 +528,7 @@ export default function DonationPage() {
             )}
 
             <Separator className="mb-6" />
+            <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
 
             <ShimmerButton
               background="rgb(178,34,52)"

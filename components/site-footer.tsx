@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ContactEmail, PhoneLink, PhoneNote, SocialLinks } from "@/components/site-contact";
 import { EIN, IRS_TEOS_URL, SITE_NAME, formatAddressLine } from "@/lib/site";
 
@@ -39,9 +40,9 @@ export function SiteFooter() {
       </p>
       <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 mb-4">
         {LINKS.map((link) => (
-          <a key={link.href} href={link.href} className="hover:text-white transition-colors">
+          <Link key={link.href} href={link.href} className="hover:text-white transition-colors">
             {link.label}
-          </a>
+          </Link>
         ))}
       </div>
       <p>

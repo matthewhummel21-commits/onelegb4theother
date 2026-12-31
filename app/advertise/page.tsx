@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactEmail, PhoneLink, PhoneNote } from "@/components/site-contact";
+import { HoneypotField } from "@/components/honeypot-field";
 
 const TIERS = [
   {
@@ -63,6 +64,7 @@ const TIERS = [
 export default function AdvertisePage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", business: "", email: "", message: "" });
+  const [companyWebsite, setCompanyWebsite] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function handleSubmit(e: React.FormEvent) {
@@ -73,7 +75,7 @@ export default function AdvertisePage() {
       const res = await fetch("/api/advertise-inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, tier: selected }),
+        body: JSON.stringify({ ...form, tier: selected, company_website: companyWebsite }),
       });
       if (res.ok) {
         setStatus("sent");
@@ -198,8 +200,9 @@ export default function AdvertisePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               onSubmit={handleSubmit}
-              className="flex flex-col gap-4"
+              className="relative flex flex-col gap-4"
             >
+              <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
               {selected && (
                 <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white/60 text-center">
                   Inquiring about: <span className="text-white font-bold">{selectedTier?.emoji} {selectedTier?.name} — {selectedTier?.price}/quarter</span>

@@ -2,11 +2,13 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { HoneypotField } from '@/components/honeypot-field'
 
 export default function NewsletterSignup() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
+  const [companyWebsite, setCompanyWebsite] = useState('')
   const router = useRouter()
 
   async function handleSubmit(e: React.FormEvent) {
@@ -18,7 +20,7 @@ export default function NewsletterSignup() {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, company_website: companyWebsite }),
       })
 
       if (!res.ok) {
@@ -52,7 +54,8 @@ export default function NewsletterSignup() {
           ✓ You&apos;re in. Welcome to the mission.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="flex gap-2">
+        <form onSubmit={handleSubmit} className="relative flex gap-2">
+          <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
           <input
             type="email"
             value={email}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withinRateLimit } from "@/lib/rate-limit";
 import { safeSiteOrigin } from "@/lib/safe-origin";
 import { getStripe } from "@/lib/stripe";
+import { honeypotFilled } from "@/lib/honeypot";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +10,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    const { amount, mode } = await req.json();
+    const { amount, mode, company_website: companyWebsite } = await req.json();
+    if (honeypotFilled(companyWebsite)) {
+      return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 400 });
+    }
     const numeric = typeof amount === "number" ? amount : parseFloat(String(amount));
 
     if (!Number.isFinite(numeric) || numeric < 1 || numeric > 100000) {

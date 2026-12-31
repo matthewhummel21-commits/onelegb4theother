@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withinRateLimit } from "@/lib/rate-limit";
 import { safeSiteOrigin } from "@/lib/safe-origin";
 import { getStripe } from "@/lib/stripe";
+import { honeypotFilled } from "@/lib/honeypot";
 
 // T-shirt variants (small logo front + back print) - 432664066
 const SHIRT_VARIANTS: Record<string, number> = {
@@ -66,7 +67,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    const { product, size, color, promoCode } = await req.json();
+    const { product, size, color, promoCode, company_website: companyWebsite } = await req.json();
+    if (honeypotFilled(companyWebsite)) {
+      return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 400 });
+    }
     const isSweatpants = product === "sweatpants";
     const isHat = product === "hat";
     const isSocks = product === "socks";

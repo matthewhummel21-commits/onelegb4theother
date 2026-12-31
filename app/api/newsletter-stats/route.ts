@@ -4,11 +4,11 @@ import { getAllRequests } from '@/lib/db'
 import { staffUnauthorized } from '@/lib/staff-auth'
 
 export async function GET(req: NextRequest) {
-  const resend = new Resend(process.env.RESEND_API_KEY)
-  const audienceId = process.env.RESEND_AUDIENCE_ID!
-
   const denied = await staffUnauthorized(req, 'NEWSLETTER_STATS_SECRET')
   if (denied) return denied
+
+  const resend = new Resend(process.env.RESEND_API_KEY)
+  const audienceId = process.env.RESEND_AUDIENCE_ID!
 
   const [contactsRes, requests] = await Promise.all([
     resend.contacts.list({ audienceId }),

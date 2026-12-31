@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { CENTS_OF_EVERY_DOLLAR_TO_VETERANS, COST_TO_VETERAN_DOLLARS } from "@/lib/site";
+import { HoneypotField } from "@/components/honeypot-field";
 
 // ─── Product catalog ──────────────────────────────────────────────────────────
 
@@ -107,6 +108,7 @@ function ProductCard({ product, appliedCode }: { product: Product; appliedCode: 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
+  const [companyWebsite, setCompanyWebsite] = useState("");
 
   const discount = appliedCode ? PROMO_CODES[appliedCode]?.[product.id] : null;
   const finalPrice = discount ?? product.price;
@@ -132,6 +134,7 @@ function ProductCard({ product, appliedCode }: { product: Product; appliedCode: 
         color: activeColor,
         size: selectedSize ?? undefined,
         promoCode: appliedCode ?? undefined,
+        company_website: companyWebsite,
       };
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -234,6 +237,8 @@ function ProductCard({ product, appliedCode }: { product: Product; appliedCode: 
         )}
 
         {error && <p className="text-red-400 text-xs">{error}</p>}
+
+        <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
 
         {/* Buy button */}
         <button

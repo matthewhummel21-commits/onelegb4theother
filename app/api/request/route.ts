@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { put } from "@vercel/blob";
 import { initDb, insertRequest } from "@/lib/db";
 import { withinRateLimit } from "@/lib/rate-limit";
+import { HONEYPOT_FIELD, honeypotFilled } from "@/lib/honeypot";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -162,6 +163,15 @@ export async function POST(req: NextRequest) {
       referredBy, notes,
     } = fields;
 
+    if (honeypotFilled(fields[HONEYPOT_FIELD])) {
+      return NextResponse.json({ success: true });
+    }
+
+    const required = [firstName, lastName, phone, address, city, state, zip];
+    if (required.some((value) => !String(value || "").trim()) || String(zip || "").trim().length < 5) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
     const fullName = `${firstName || ""} ${lastName || ""}`.trim();
     const fullAddress = `${address || ""}, ${city || ""}, ${state || ""} ${zip || ""}`.trim();
     const size = pantSize || (waist && inseam ? `${waist}x${inseam}` : "?");
@@ -288,7 +298,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, requestId });
   } catch (err) {
     console.error("Request API error:", err);
-    const message = err instanceof Error ? err.message : "Failed to send";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

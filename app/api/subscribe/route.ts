@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { buildWelcomeEmailHtml } from '@/lib/welcome-email'
 import { withinRateLimit } from '@/lib/rate-limit'
+import { honeypotFilled } from '@/lib/honeypot'
 
 export async function POST(req: NextRequest) {
   const resend = new Resend(process.env.RESEND_API_KEY)
@@ -12,7 +13,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
     }
 
-    const { email, firstName } = await req.json()
+    const { email, firstName, company_website: companyWebsite } = await req.json()
+    if (honeypotFilled(companyWebsite)) {
+      return NextResponse.json({ ok: true })
+    }
 
     if (!email || typeof email !== 'string' || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Valid email required' }, { status: 400 })
@@ -40,8 +44,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
-    console.error('[subscribe]', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    console.error('[subscribe]', err)
+    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
   }
 }
