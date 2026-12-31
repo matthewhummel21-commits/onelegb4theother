@@ -18,8 +18,7 @@ import {
   PROCEEDS_STAT_LABEL,
   PROCEEDS_STAT_VALUE,
   SITE_NAME,
-  STATES_REACHED,
-  VETERANS_SUPPORTED,
+  STATES_SERVED,
   formatAddressLine,
 } from "@/lib/site";
 
@@ -31,8 +30,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const IMPACT = [
-  { value: String(VETERANS_SUPPORTED), label: "Veterans supported" },
-  { value: String(STATES_REACHED), label: "States reached" },
+  { value: String(STATES_SERVED), label: "States and Counting" },
   { value: PROCEEDS_STAT_VALUE, label: PROCEEDS_STAT_LABEL },
 ];
 
@@ -80,7 +78,7 @@ export default function AboutPage() {
           <p className="text-sm text-muted-foreground mb-4">
             These are the figures currently shown on our home page.
           </p>
-          <dl className="grid grid-cols-3 gap-3 mb-8">
+          <dl className="grid grid-cols-2 gap-3 mb-8">
             {IMPACT.map((item) => (
               <div key={item.label} className="rounded-2xl border border-border p-4">
                 <dt className="text-xs text-muted-foreground">{item.label}</dt>
@@ -98,10 +96,11 @@ export default function AboutPage() {
                   {member.image ? (
                     <Image
                       src={member.image}
-                      alt={member.name}
+                      alt={member.imageAlt ?? member.name}
                       fill
-                      sizes="96px"
-                      className="object-cover object-top"
+                      sizes="192px"
+                      className="object-cover"
+                      style={{ objectPosition: member.imagePosition ?? "50% 20%" }}
                     />
                   ) : (
                     <span className="text-2xl font-bold tracking-wide" aria-hidden="true">

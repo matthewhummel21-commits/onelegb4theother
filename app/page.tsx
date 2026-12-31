@@ -266,10 +266,10 @@ export default function DonationPage() {
 
       {/* ANIMATED STATS */}
       <section className="bg-primary py-14 px-6">
-        <div className="max-w-4xl mx-auto grid grid-cols-3 gap-3 sm:gap-8 text-center">
+        <div className="max-w-3xl mx-auto grid grid-cols-2 gap-3 sm:gap-8 text-center">
           {HOME_STATS.map((s, i) => (
             <BlurFade key={s.label} delay={i * 0.15} inView>
-              <p className={`font-extrabold text-white min-w-0 ${s.kind === "text" ? "text-2xl sm:text-4xl md:text-5xl leading-tight" : "text-4xl md:text-5xl"}`}>
+              <p className="text-4xl md:text-5xl font-extrabold text-white min-w-0">
                 {s.kind === "number" ? (
                   <>
                     <NumberTicker value={s.value} className="text-white" />
@@ -333,9 +333,9 @@ export default function DonationPage() {
               <p className="text-muted-foreground leading-relaxed mb-8">
                 They served without knowing how it would turn out. We&rsquo;re here to show up for them.
               </p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="flex justify-center">
                 {STORY_STATS.map((s) => (
-                  <div key={s.label} className="text-center p-4 rounded-2xl bg-card border border-border">
+                  <div key={s.label} className="w-full max-w-[220px] text-center p-4 rounded-2xl bg-card border border-border">
                     <p className="text-2xl font-extrabold text-primary">
                       <NumberTicker value={s.value} className="text-primary" />{s.suffix ?? ""}
                     </p>
@@ -350,8 +350,25 @@ export default function DonationPage() {
 
       {/* PRESIDENT MESSAGE */}
       <section className="py-20 px-6 bg-background border-t border-border">
-        <div className="max-w-3xl mx-auto">
-          <BlurFade inView delay={0}>
+        <div className="max-w-5xl mx-auto grid md:grid-cols-[minmax(0,280px)_1fr] gap-10 items-start">
+          <BlurFade inView delay={0} direction="right">
+            <figure className="mx-auto w-full max-w-[280px] md:max-w-none">
+              <div className="rounded-3xl overflow-hidden border border-border shadow-xl bg-card">
+                <Image
+                  src="/images/veteran-pants-fitting.jpg"
+                  alt="Matthew Hummel holding a pair of jeans"
+                  width={900}
+                  height={1600}
+                  sizes="(max-width: 768px) 280px, 280px"
+                  className="w-full h-auto"
+                />
+              </div>
+              <figcaption className="mt-3 text-center text-sm text-muted-foreground">
+                Matthew Hummel holding a pair of jeans
+              </figcaption>
+            </figure>
+          </BlurFade>
+          <BlurFade inView delay={0.1} direction="left">
             <Badge className="mb-6 bg-primary/10 text-primary border border-primary/20">A Message from the President</Badge>
             <div className="relative">
               <div className="absolute -top-6 -left-4 text-9xl text-primary/10 font-serif leading-none select-none">&ldquo;</div>
@@ -362,8 +379,15 @@ export default function DonationPage() {
                 <p>It&rsquo;s not complicated. A veteran needs pants &mdash; we get them pants. We show up, share some stories, and hope those pants help spark that inner soldier or airman in them. After all, they gave everything. The least we can do is show up.</p>
               </blockquote>
               <div className="mt-8 flex items-center gap-4">
-                <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0">
-                  <Image src="/images/veteran-pants-fitting.jpg" alt="Matthew Hummel, president of One Leg B4 the Other" fill sizes="48px" className="object-cover object-top" />
+                <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-primary/20">
+                  <Image
+                    src="/images/matthew-hummel.webp"
+                    alt="Matthew Hummel, President"
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                    style={{ objectPosition: "50% 40%" }}
+                  />
                 </div>
                 <div>
                   <p className="font-bold text-foreground">Matthew Hummel</p>
@@ -390,7 +414,14 @@ export default function DonationPage() {
                 <div className="text-center">
                   <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary/20 mx-auto mb-4 bg-secondary text-secondary-foreground flex items-center justify-center">
                     {member.image ? (
-                      <Image src={member.image} alt={member.name} fill sizes="96px" className="object-cover object-top" />
+                      <Image
+                        src={member.image}
+                        alt={member.imageAlt ?? member.name}
+                        fill
+                        sizes="192px"
+                        className="object-cover"
+                        style={{ objectPosition: member.imagePosition ?? "50% 20%" }}
+                      />
                     ) : (
                       <span className="text-2xl font-bold tracking-wide" aria-hidden="true">{member.initials}</span>
                     )}
@@ -737,7 +768,13 @@ export default function DonationPage() {
       <BlurFade inView delay={0}>
         <section className="py-20 px-6 bg-black text-white text-center">
           <div className="max-w-2xl mx-auto">
-            <p className="text-5xl mb-6">🎖️</p>
+            <Image
+              src="/logo.png"
+              alt="One Leg B4 the Other logo"
+              width={72}
+              height={72}
+              className="mx-auto mb-6 h-14 w-auto"
+            />
             <h2 className="text-4xl font-extrabold mb-4">
               They Came Home.<br />We Make Sure They Feel Like It.
             </h2>

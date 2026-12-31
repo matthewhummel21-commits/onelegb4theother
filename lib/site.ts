@@ -18,12 +18,12 @@
  *   Never auto-deny.
  *
  * Still UNCONFIRMED — awaiting the board:
- * - VETERANS_SUPPORTED, STATES_REACHED
- * - Public money wording is confirmed: all proceeds go to veterans after direct clothing and shipping costs.
+ * - STATES_SERVED
+ * - Public money wording is confirmed: Run by unpaid volunteers. No salaries.
  * - SOCIAL_LINKS (profile URLs are not in the repo)
  * - NEWS_STORIES urls (Keloland article URLs are not in the repo)
  * - SPONSORS (the sponsor page promises a logo section; no logos are in the repo)
- * - Photos for Andrew Miller, Rachael Larson, and Daniel Armstrong (initials stand in)
+ * - Photos for Rachael Larson and Daniel Armstrong (initials stand in)
  */
 
 export const SITE_NAME = "One Leg B4 the Other";
@@ -72,11 +72,8 @@ export const MISSION_LINE = "New pants for vets who need them.";
 export const MISSION_DETAIL =
   "Veterans receive new civilian pants, given with respect.";
 
-/** UNCONFIRMED — awaiting the board. Home-page stat tile. */
-export const VETERANS_SUPPORTED = 420;
-
-/** UNCONFIRMED — awaiting the board. Founder-story tile on the home page. */
-export const STATES_REACHED = 7;
+/** UNCONFIRMED — awaiting the board. Public states figure. */
+export const STATES_SERVED = 7;
 
 /** Default donation amount on the form. Not a price per veteran. */
 export const PAIR_COST_DOLLARS = 35;
@@ -99,20 +96,17 @@ export const PANT_OPTIONS_LABEL = "Lee or Wrangler jeans, or sweatpants";
  * Confirmed by the board president.
  * Replaces the old "94¢ of every $1" stat and the 90 / 7 / 3 breakdown.
  */
-export const PROCEEDS_STATEMENT =
-  "All proceeds go to veterans after direct clothing and shipping costs.";
-export const PROCEEDS_STAT_VALUE = "All proceeds";
-export const PROCEEDS_STAT_LABEL = "After clothing & shipping costs";
+export const PROCEEDS_STATEMENT = "Run by unpaid volunteers. No salaries.";
+export const PROCEEDS_STAT_VALUE = "$0";
+export const PROCEEDS_STAT_LABEL = "Salaries, all volunteer";
 
 export const HOME_STATS = [
-  { kind: "number", value: VETERANS_SUPPORTED, suffix: "", label: "Veterans Supported" },
-  { kind: "number", value: STATES_REACHED, suffix: "", label: "States Reached" },
+  { kind: "number", value: STATES_SERVED, suffix: "", label: "States and Counting" },
   { kind: "text", value: PROCEEDS_STAT_VALUE, label: PROCEEDS_STAT_LABEL },
 ] as const;
 
 export const STORY_STATS = [
-  { value: STATES_REACHED, suffix: "", label: "States Reached" },
-  { value: VETERANS_SUPPORTED, suffix: "", label: "Veterans Supported" },
+  { value: STATES_SERVED, suffix: "", label: "States and Counting" },
 ] as const;
 
 /** The request form promises pants at no charge to the veteran. */
@@ -124,6 +118,9 @@ export type Leader = {
   detail: string;
   /** Null until a real photo is added. Render initials, not an emoji. */
   image: string | null;
+  imageAlt?: string;
+  /** CSS object-position for the circular crop. */
+  imagePosition?: string;
   initials: string;
 };
 
@@ -134,7 +131,9 @@ export const LEADERSHIP: Leader[] = [
     role: "President",
     detail:
       "Matthew leads day-to-day operations, veteran outreach, and mission strategy. He served as an aircraft maintenance and crash recovery technician for 20 years.",
-    image: "/images/veteran-pants-fitting.jpg",
+    image: "/images/matthew-hummel.webp",
+    imageAlt: "Matthew Hummel, President",
+    imagePosition: "50% 40%",
     initials: "MH",
   },
   {
@@ -142,7 +141,9 @@ export const LEADERSHIP: Leader[] = [
     role: "Vice President",
     detail:
       "Andrew brings his military experience to veteran relationships and community outreach, ensuring every recipient is met with respect.",
-    image: null,
+    image: "/images/andrew-miller.webp",
+    imageAlt: "Andrew Miller, Vice President",
+    imagePosition: "50% 40%",
     initials: "AM",
   },
   {
@@ -150,7 +151,9 @@ export const LEADERSHIP: Leader[] = [
     role: "Founder",
     detail:
       "Joseph started this mission after a prayer and an epiphany. His family's veteran roots made the answer clear: give pants to those who served.",
-    image: "/images/joseph-christmas-sponsor.jpg",
+    image: "/images/joseph-powell.webp",
+    imageAlt: "Joseph Powell, Founder",
+    imagePosition: "50% 40%",
     initials: "JP",
   },
   {
