@@ -67,7 +67,7 @@ export function buildNewsletterHtml(d: NewsletterData): string {
   const logo    = 'https://onelegb4theother.com/logo.png'
   const site    = d.ctaUrl ?? 'https://onelegb4theother.com'
   const shop    = 'https://onelegb4theother.com/shop'
-  const donate  = 'https://onelegb4theother.com/#donate'
+  const donate  = 'https://onelegb4theother.com/donate'
   const unsub   = 'https://onelegb4theother.com/unsubscribe'
   const heroImg = 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&h=220&fit=crop&q=80'
 

@@ -20,7 +20,7 @@ function SuccessContent() {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="text-white font-extrabold text-lg tracking-tight">One Leg B4 the Other</Link>
-          <Link href="/#donate" className="px-4 py-2 rounded-xl bg-[#b22234] text-white text-sm font-bold hover:bg-[#8b0000] transition-colors">Donate</Link>
+          <Link href="/donate" className="px-4 py-2 rounded-xl bg-[#b22234] text-white text-sm font-bold hover:bg-[#8b0000] transition-colors">Donate</Link>
         </div>
       </nav>
 
@@ -98,7 +98,7 @@ function SuccessContent() {
             Buy Another Shirt
           </Link>
           <Link
-            href="/#donate"
+            href="/donate"
             className="px-8 py-4 rounded-2xl border-2 border-white/20 text-white font-extrabold text-base hover:bg-white/5 transition-colors text-center"
           >
             Make a Donation

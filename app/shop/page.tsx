@@ -279,7 +279,7 @@ export default function ShopPage() {
           <Link href="/" className="text-white font-extrabold text-lg tracking-tight">
             One Leg B4 the Other
           </Link>
-          <Link href="/#donate" className="px-4 py-2 rounded-xl bg-[#b22234] text-white text-sm font-bold hover:bg-[#8b0000] transition-colors">
+          <Link href="/donate" className="px-4 py-2 rounded-xl bg-[#b22234] text-white text-sm font-bold hover:bg-[#8b0000] transition-colors">
             Donate
           </Link>
         </div>
@@ -305,7 +305,7 @@ export default function ShopPage() {
                   Shop Now
                 </a>
                 <Link
-                  href="/#donate"
+                  href="/donate"
                   className="px-8 py-4 rounded-2xl border border-white/20 text-white font-extrabold text-base hover:bg-white/5 transition-colors"
                 >
                   Just Donate →

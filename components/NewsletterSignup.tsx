@@ -38,14 +38,11 @@ export default function NewsletterSignup() {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto">
-      <p className="text-sm font-semibold uppercase tracking-widest text-red-500 mb-1">
-        Stay in the fight
-      </p>
-      <h3 className="text-xl font-bold text-white mb-2">
+    <div className="w-full max-w-xl">
+      <h2 className="font-heading text-2xl text-[#F7F4ED] mb-2">
         Get mission updates
-      </h3>
-      <p className="text-sm text-gray-400 mb-4">
+      </h2>
+      <p className="text-sm text-[#F7F4ED]/75 mb-4">
         Monthly stories, impact numbers, and ways to help — straight to your inbox.
       </p>
 
@@ -56,18 +53,20 @@ export default function NewsletterSignup() {
       ) : (
         <form onSubmit={handleSubmit} className="relative flex gap-2">
           <HoneypotField value={companyWebsite} onChange={setCompanyWebsite} />
+          <label className="sr-only" htmlFor="newsletter-email">Email address</label>
           <input
+            id="newsletter-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="your@email.com"
             required
-            className="flex-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-red-500 transition"
+            className="h-[52px] flex-1 rounded-[5px] border border-white/25 bg-white/10 px-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white"
           />
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition disabled:opacity-60 whitespace-nowrap"
+            className="btn btn-primary disabled:opacity-60"
           >
             {status === 'loading' ? 'Joining...' : 'Join'}
           </button>
