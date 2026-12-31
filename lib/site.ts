@@ -36,7 +36,7 @@ export const IRS_TEOS_URL = "https://apps.irs.gov/app/eos/";
 /** Public phone. Nearby copy must not say the line rings someone live. */
 export const PHONE_DISPLAY = "(605) 777-7511";
 export const PHONE_TEL = "+16057777511";
-export const PHONE_NOTE = "Call (605) 777-7511 any time, and I will personally call you back.";
+export const PHONE_NOTE = "Call (605) 777-7511 any time.";
 
 /** Confirmed public contact. Do not publish anyone's personal email. */
 export const CONTACT_EMAIL = "Joseph@onelegb4theother.com";
