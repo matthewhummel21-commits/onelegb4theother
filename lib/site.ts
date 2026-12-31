@@ -23,7 +23,6 @@
  * - SOCIAL_LINKS (profile URLs are not in the repo)
  * - NEWS_STORIES urls (Keloland article URLs are not in the repo)
  * - SPONSORS (the sponsor page promises a logo section; no logos are in the repo)
- * - Photos for Rachael Larson and Daniel Armstrong (initials stand in)
  */
 
 export const SITE_NAME = "One Leg B4 the Other";
@@ -159,15 +158,21 @@ export const LEADERSHIP: Leader[] = [
   {
     name: "Rachael Larson",
     role: "Secretary",
-    detail: "Serves on the board of One Leg B4 the Other.",
-    image: null,
+    detail:
+      "Rachael runs operations and keeps the organization on track, from logistics and records to making sure every veteran's request gets followed through.",
+    image: "/images/rachael-larson.webp",
+    imageAlt: "Rachael Larson, Secretary",
+    imagePosition: "50% 40%",
     initials: "RL",
   },
   {
     name: "Daniel Armstrong",
     role: "Board Member",
-    detail: "Serves on the board of One Leg B4 the Other.",
-    image: null,
+    detail:
+      "Daniel brings a Sioux Falls community perspective to the board and helps connect One Leg B4 the Other with local neighbors and partners.",
+    image: "/images/daniel-armstrong.webp",
+    imageAlt: "Daniel Armstrong, Board Member",
+    imagePosition: "50% 40%",
     initials: "DA",
   },
 ];

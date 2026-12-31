@@ -5,9 +5,6 @@ import { withinRateLimit } from '@/lib/rate-limit'
 import { honeypotFilled } from '@/lib/honeypot'
 
 export async function POST(req: NextRequest) {
-  const resend = new Resend(process.env.RESEND_API_KEY)
-  const audienceId = process.env.RESEND_AUDIENCE_ID!
-
   try {
     if (!withinRateLimit(req, 'subscribe', 8, 10 * 60 * 1000)) {
       return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
@@ -22,22 +19,32 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Valid email required' }, { status: 400 })
     }
 
-    // Add to audience
-    await resend.contacts.create({
+    const resend = new Resend(process.env.RESEND_API_KEY)
+    const audienceId = process.env.RESEND_AUDIENCE_ID!
+
+    // Add to audience. Resend returns { error } instead of throwing.
+    const created = await resend.contacts.create({
       email,
       firstName: firstName || undefined,
       unsubscribed: false,
       audienceId,
     })
+    if (created.error) {
+      console.error('[subscribe] contact save failed:', created.error)
+      return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
+    }
 
     // Send welcome email (best-effort — don't fail signup if this errors)
     try {
-      await resend.emails.send({
+      const sent = await resend.emails.send({
         from: 'One Leg B4 the Other <newsletter@onelegb4theother.com>',
         to: email,
         subject: "You're in the mission 🎖️",
         html: buildWelcomeEmailHtml(firstName),
       })
+      if (sent.error) {
+        console.error('[subscribe] welcome email failed:', sent.error)
+      }
     } catch (emailErr) {
       console.error('[subscribe] welcome email failed:', emailErr)
     }
